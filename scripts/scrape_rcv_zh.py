@@ -33,26 +33,36 @@ def fetch_json(path, retries=3):
             time.sleep(0.5 * (attempt + 1))
     return []
 
-def build_marked_segment(text, fns):
-    if not fns:
-        return text
-    # Sort descending by note_loc so insertions don't shift earlier indices
-    sorted_fns = sorted(fns, key=lambda x: (x.get('note_loc', 0), x.get('note_num', 0)), reverse=True)
-    res = text
-    for fn in sorted_fns:
-        loc = fn.get('note_loc', len(res))
-        loc = max(0, min(loc, len(res)))
+def build_marked_segment(text, fns, crs):
+    # Collect all insertions: (position, sort_order, tag_string)
+    # Note: if fn and cr share same loc, fn comes first (1a)
+    inserts = []
+    for fn in fns:
+        loc = max(0, min(fn.get('note_loc', len(text)), len(text)))
         n = fn.get('note_num', 1)
-        res = res[:loc] + f'<fn n="{n}"/>' + res[loc:]
+        inserts.append((loc, 0, f'<fn n="{n}"/>'))
+    for cr in crs:
+        loc = max(0, min(cr.get('loc', len(text)), len(text)))
+        lbl = cr.get('beaded', '')
+        if lbl:
+            inserts.append((loc, 1, f'<cr l="{lbl}"/>'))
+    if not inserts:
+        return text
+    # Sort descending by (loc, sort_order) so inserting from right to left preserves indices and puts fn before cr at equal loc
+    inserts.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    res = text
+    for loc, _, tag in inserts:
+        res = res[:loc] + tag + res[loc:]
     return res
 
 def fetch_chapter(book_num, chap_num):
     v_path = f'/api/getVerses?VERSION=1&output[]=content&output[]=unit_code&output[]=segment_code&chapter_code={book_num}&section_code={chap_num}&ORDER=id'
     fn_path = f'/api/getFootnotes?VERSION=1&chapter_code={book_num}&section_code={chap_num}'
+    cr_path = f'/api/getFoots?VERSION=1&chapter_code={book_num}&section_code={chap_num}'
     verses_raw = fetch_json(v_path)
     footnotes_raw = fetch_json(fn_path)
+    crossrefs_raw = fetch_json(cr_path)
 
-    # Group verses by segment_code
     verse_segments = {}
     for item in verses_raw:
         seg = item.get('segment_code')
@@ -60,7 +70,6 @@ def fetch_chapter(book_num, chap_num):
             continue
         verse_segments.setdefault(seg, []).append(item)
 
-    # Group footnotes by (segment_code, unit_code)
     fn_by_seg_unit = {}
     footnotes_out = []
     for fn in footnotes_raw:
@@ -74,6 +83,22 @@ def fetch_chapter(book_num, chap_num):
             'text': fn.get('note_content', '').strip()
         })
 
+    cr_by_seg_unit = {}
+    crossrefs_out = []
+    for cr in crossrefs_raw:
+        seg = cr.get('segment_code', 0)
+        unit = cr.get('unit_code', 0)
+        lbl = (cr.get('beaded') or '').strip()
+        txt = (cr.get('beaded_content') or '').strip()
+        if not lbl:
+            continue
+        cr_by_seg_unit.setdefault((seg, unit), []).append(cr)
+        crossrefs_out.append({
+            'verse': seg,
+            'label': lbl,
+            'text': txt
+        })
+
     verses_out = []
     for seg in sorted(verse_segments.keys()):
         segs = sorted(verse_segments[seg], key=lambda x: x.get('unit_code', 0))
@@ -83,7 +108,11 @@ def fetch_chapter(book_num, chap_num):
             txt = (s.get('content') or '').strip()
             unit = s.get('unit_code', 0)
             plain_parts.append(txt)
-            marked_parts.append(build_marked_segment(txt, fn_by_seg_unit.get((seg, unit), [])))
+            marked_parts.append(build_marked_segment(
+                txt,
+                fn_by_seg_unit.get((seg, unit), []),
+                cr_by_seg_unit.get((seg, unit), [])
+            ))
         verses_out.append({
             'verse': seg,
             'text': ''.join(plain_parts),
@@ -95,8 +124,30 @@ def fetch_chapter(book_num, chap_num):
         'chapter': chap_num,
         'outlines': [],
         'verses': verses_out,
-        'footnotes': footnotes_out
+        'footnotes': footnotes_out,
+        'cross_refs': crossrefs_out
     }
+
+def parse_book_intro(book_num):
+    intros_raw = fetch_json(f'/api/getBookIntros?VERSION=1&output[]=content&output[]=note&chapter_code={book_num}')
+    if not intros_raw:
+        return None
+    intro_obj = {}
+    for item in intros_raw:
+        c = (item.get('content') or '').strip()
+        if not c:
+            continue
+        # Typical format: "著者　摩西..." or "主題　..."
+        parts = c.split('　', 1)
+        if len(parts) == 2:
+            k, v = parts[0].strip(), parts[1].strip()
+            if '主題' in k or '主题' in k:
+                intro_obj['Subject'] = v
+            else:
+                intro_obj[k] = v
+        else:
+            intro_obj.setdefault('Catatan', c)
+    return intro_obj or None
 
 def main():
     with open(os.path.join('public', 'bible', 'books.json'), 'r', encoding='utf-8') as f:
@@ -106,8 +157,6 @@ def main():
         book_num = idx + 1
         book_id = book['id']
         out_path = os.path.join(OUT_DIR, f'{book_id}.json')
-        if os.path.exists(out_path) and os.path.getsize(out_path) > 500:
-            continue
 
         chapters_count = book['chapters_count']
         chapters = {}
@@ -117,7 +166,25 @@ def main():
                 c_num, c_data = fut.result()
                 chapters[str(c_num)] = c_data
 
-        # Sort chapters numerically
+        # Fetch book intro & outlines
+        intro_obj = parse_book_intro(book_num)
+        outlines_raw = fetch_json(
+            f'/api/getOutlines?VERSION=1&output[]=level&output[]=outline_content&output[]=related_chapters&output[]=related_number&output[]=related_section_code&chapter_code={book_num}&ORDER=volume_order'
+        )
+        for o in (outlines_raw or []):
+            ch_str = str(o.get('related_section_code') or 1)
+            v_num = int(o.get('related_number') or 1)
+            o_text = (o.get('outline_content') or '').strip()
+            if not o_text or ch_str not in chapters:
+                continue
+            chapters[ch_str]['outlines'].append({'verse': v_num, 'text': o_text})
+            for v in chapters[ch_str]['verses']:
+                if v['verse'] == v_num:
+                    if v['outlines'] is None:
+                        v['outlines'] = []
+                    v['outlines'].append(o_text)
+                    break
+
         ordered_chapters = {str(c): chapters[str(c)] for c in range(1, chapters_count + 1) if str(c) in chapters}
         book_json = {
             'id': book_id,
@@ -125,13 +192,12 @@ def main():
             'name_id': book['name'],
             'testament': book['testament'],
             'chapters_count': chapters_count,
-            'intro': None,
+            'intro': intro_obj,
             'chapters': ordered_chapters
         }
         with open(out_path, 'w', encoding='utf-8') as f:
             json.dump(book_json, f, ensure_ascii=False)
-        print(f'[{book_num}/66] Saved {book_id}.json ({chapters_count} chapters)', flush=True)
+        print(f'[{book_num}/66] Saved {book_id}.json ({chapters_count} ch, {len(outlines_raw or [])} outlines)', flush=True)
 
 if __name__ == '__main__':
     main()
-

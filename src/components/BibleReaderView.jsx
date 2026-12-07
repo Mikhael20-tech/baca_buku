@@ -485,6 +485,31 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
     return map;
   }, [parallelChapterData]);
 
+  // Build a map of verse -> cross_refs (a, b, c) for Chinese Recovery Version
+  const crossRefMap = useMemo(() => {
+    const map = {};
+    if (chapterData?.cross_refs && Array.isArray(chapterData.cross_refs)) {
+      for (const cr of chapterData.cross_refs) {
+        const v = cr.verse;
+        if (!map[v]) map[v] = [];
+        map[v].push({ verse: v, label: cr.label || '', text: cr.text || '' });
+      }
+    }
+    return map;
+  }, [chapterData]);
+
+  const parallelCrossRefMap = useMemo(() => {
+    const map = {};
+    if (parallelChapterData?.cross_refs && Array.isArray(parallelChapterData.cross_refs)) {
+      for (const cr of parallelChapterData.cross_refs) {
+        const v = cr.verse;
+        if (!map[v]) map[v] = [];
+        map[v].push({ verse: v, label: cr.label || '', text: cr.text || '' });
+      }
+    }
+    return map;
+  }, [parallelChapterData]);
+
   // Navigasi Next & Prev Pasal
   const handlePrevChapter = useCallback(() => {
     setTransitionAnim('animate-chapter-prev');
@@ -991,21 +1016,24 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
     });
   };
 
-  // Helper render teks ayat dengan penanda catatan kaki interaktif (Recovery Version)
+  // Helper render teks ayat dengan penanda catatan kaki & rujukan silang a,b,c interaktif (Recovery Version)
   const renderVerseText = (item, sourceLang = bibleLang) => {
-    if (!showFootnoteAnchors || !item.marked_text || !item.marked_text.includes('<fn')) {
+    if (!showFootnoteAnchors || !item.marked_text || (!item.marked_text.includes('<fn') && !item.marked_text.includes('<cr'))) {
       return item.text;
     }
 
     const currentMap = viewMode === 'parallel'
       ? (sourceLang === parallelRightLang ? parallelFootnoteMap : footnoteMap)
       : footnoteMap;
+    const currentCrMap = viewMode === 'parallel'
+      ? (sourceLang === parallelRightLang ? parallelCrossRefMap : crossRefMap)
+      : crossRefMap;
 
-    const parts = item.marked_text.split(/(<fn n="\d+"\/>)/g);
+    const parts = item.marked_text.split(/(<fn n="\d+"\/>|<cr l="[^"]+"\/>)/g);
     return parts.map((part, pIdx) => {
-      const match = part.match(/<fn n="(\d+)"\/>/);
-      if (match) {
-        const noteIdx = Number(match[1]);
+      const fnMatch = part.match(/<fn n="(\d+)"\/>/);
+      if (fnMatch) {
+        const noteIdx = Number(fnMatch[1]);
         const noteList = currentMap[item.verse] || [];
         const foundNote = noteList.find(n => n.note_idx === noteIdx) || noteList[noteIdx - 1];
         
@@ -1028,6 +1056,33 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
           </sup>
         );
       }
+
+      const crMatch = part.match(/<cr l="([^"]+)"\/>/);
+      if (crMatch) {
+        const crLabel = crMatch[1];
+        const crList = currentCrMap[item.verse] || [];
+        const foundCr = crList.find(c => c.label === crLabel);
+
+        return (
+          <sup
+            key={pIdx}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleOpenFootnote(item.verse, `串${crLabel}`, foundCr ? { keyword: `串珠 ${crLabel}`, text: foundCr.text } : null, sourceLang);
+            }}
+            className={`inline-flex items-center justify-center px-1 mx-0.25 -translate-y-1 rounded text-[11px] font-bold font-sans cursor-pointer select-none transition-all duration-200 ${
+              activeNoteKey === `${item.verse}-串${crLabel}`
+                ? 'bg-sky-600 text-white scale-110 shadow-sm'
+                : 'text-sky-600 dark:text-sky-400 hover:bg-sky-500/15 hover:scale-110 active:scale-95'
+            }`}
+            style={{ textDecoration: 'none' }}
+            title={`串珠 ${crLabel}: ${foundCr?.text || ''}`}
+          >
+            {crLabel}
+          </sup>
+        );
+      }
+
       return part;
     });
   };
