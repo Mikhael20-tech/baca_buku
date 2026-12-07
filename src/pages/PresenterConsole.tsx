@@ -237,7 +237,7 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
 
   // Bible Picker State for Live Stage
   const [bibleBooks, setBibleBooks] = useState<any[]>([]);
-  const [bibleVersion, setBibleVersion] = useState<'id' | 'tb' | 'en' | 'kjv' | 'asv' | 'net' | 'scofield'>('id');
+  const [bibleVersion, setBibleVersion] = useState<'id' | 'tb' | 'en' | 'kjv' | 'asv' | 'net' | 'scofield' | 'zh'>('id');
   const [selectedBibleBookId, setSelectedBibleBookId] = useState<string>('yohanes');
   const [selectedBibleChapter, setSelectedBibleChapter] = useState<number>(3);
   const [bibleChapterVerses, setBibleChapterVerses] = useState<any[]>([]);
@@ -567,6 +567,7 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
       bibleVersion === 'kjv' ? 'KJV' :
       bibleVersion === 'asv' ? 'ASV' :
       bibleVersion === 'net' ? 'NET' :
+      bibleVersion === 'zh' ? '中文' :
       'Scofield';
     const refRange = startV === endV ? `${startV}` : `${startV}–${endV}`;
     const title = `${bookLabel} ${selectedBibleChapter}:${refRange} (${verCode})`;
@@ -1536,6 +1537,7 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
                       { id: 'asv', label: 'ASV' },
                       { id: 'net', label: 'NET' },
                       { id: 'scofield', label: 'Scofield' },
+                      { id: 'zh', label: '中文' },
                     ].map((ver) => (
                       <button
                         key={ver.id}

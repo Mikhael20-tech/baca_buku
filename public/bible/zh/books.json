@@ -1,0 +1,464 @@
+[
+  {
+    "id": "kejadian",
+    "name": "創世記",
+    "testament": "PL",
+    "chapters_count": 50,
+    "nameId": "Kejadian"
+  },
+  {
+    "id": "keluaran",
+    "name": "出埃及記",
+    "testament": "PL",
+    "chapters_count": 40,
+    "nameId": "Keluaran"
+  },
+  {
+    "id": "imamat",
+    "name": "利未記",
+    "testament": "PL",
+    "chapters_count": 27,
+    "nameId": "Imamat"
+  },
+  {
+    "id": "bilangan",
+    "name": "民數記",
+    "testament": "PL",
+    "chapters_count": 36,
+    "nameId": "Bilangan"
+  },
+  {
+    "id": "ulangan",
+    "name": "申命記",
+    "testament": "PL",
+    "chapters_count": 34,
+    "nameId": "Ulangan"
+  },
+  {
+    "id": "yosua",
+    "name": "約書亞記",
+    "testament": "PL",
+    "chapters_count": 24,
+    "nameId": "Yosua"
+  },
+  {
+    "id": "hakim-hakim",
+    "name": "士師記",
+    "testament": "PL",
+    "chapters_count": 21,
+    "nameId": "Hakim-Hakim"
+  },
+  {
+    "id": "rut",
+    "name": "路得記",
+    "testament": "PL",
+    "chapters_count": 4,
+    "nameId": "Rut"
+  },
+  {
+    "id": "1-samuel",
+    "name": "撒母耳記上",
+    "testament": "PL",
+    "chapters_count": 31,
+    "nameId": "1 Samuel"
+  },
+  {
+    "id": "2-samuel",
+    "name": "撒母耳記下",
+    "testament": "PL",
+    "chapters_count": 24,
+    "nameId": "2 Samuel"
+  },
+  {
+    "id": "1-raja-raja",
+    "name": "列王紀上",
+    "testament": "PL",
+    "chapters_count": 22,
+    "nameId": "1 Raja-Raja"
+  },
+  {
+    "id": "2-raja-raja",
+    "name": "列王紀下",
+    "testament": "PL",
+    "chapters_count": 25,
+    "nameId": "2 Raja-Raja"
+  },
+  {
+    "id": "1-tawarikh",
+    "name": "歷代志上",
+    "testament": "PL",
+    "chapters_count": 29,
+    "nameId": "1 Tawarikh"
+  },
+  {
+    "id": "2-tawarikh",
+    "name": "歷代志下",
+    "testament": "PL",
+    "chapters_count": 36,
+    "nameId": "2 Tawarikh"
+  },
+  {
+    "id": "ezra",
+    "name": "以斯拉記",
+    "testament": "PL",
+    "chapters_count": 10,
+    "nameId": "Ezra"
+  },
+  {
+    "id": "nehemia",
+    "name": "尼希米記",
+    "testament": "PL",
+    "chapters_count": 13,
+    "nameId": "Nehemia"
+  },
+  {
+    "id": "ester",
+    "name": "以斯帖記",
+    "testament": "PL",
+    "chapters_count": 10,
+    "nameId": "Ester"
+  },
+  {
+    "id": "ayub",
+    "name": "約伯記",
+    "testament": "PL",
+    "chapters_count": 42,
+    "nameId": "Ayub"
+  },
+  {
+    "id": "mazmur",
+    "name": "詩篇",
+    "testament": "PL",
+    "chapters_count": 150,
+    "nameId": "Mazmur"
+  },
+  {
+    "id": "amsal",
+    "name": "箴言",
+    "testament": "PL",
+    "chapters_count": 31,
+    "nameId": "Amsal"
+  },
+  {
+    "id": "pengkhotbah",
+    "name": "傳道書",
+    "testament": "PL",
+    "chapters_count": 12,
+    "nameId": "Pengkhotbah"
+  },
+  {
+    "id": "kidung-agung",
+    "name": "雅歌",
+    "testament": "PL",
+    "chapters_count": 8,
+    "nameId": "Kidung Agung"
+  },
+  {
+    "id": "yesaya",
+    "name": "以賽亞書",
+    "testament": "PL",
+    "chapters_count": 66,
+    "nameId": "Yesaya"
+  },
+  {
+    "id": "yeremia",
+    "name": "耶利米書",
+    "testament": "PL",
+    "chapters_count": 52,
+    "nameId": "Yeremia"
+  },
+  {
+    "id": "ratapan",
+    "name": "耶利米哀歌",
+    "testament": "PL",
+    "chapters_count": 5,
+    "nameId": "Ratapan"
+  },
+  {
+    "id": "yehezkiel",
+    "name": "以西結書",
+    "testament": "PL",
+    "chapters_count": 48,
+    "nameId": "Yehezkiel"
+  },
+  {
+    "id": "daniel",
+    "name": "但以理書",
+    "testament": "PL",
+    "chapters_count": 12,
+    "nameId": "Daniel"
+  },
+  {
+    "id": "hosea",
+    "name": "何西阿書",
+    "testament": "PL",
+    "chapters_count": 14,
+    "nameId": "Hosea"
+  },
+  {
+    "id": "yoel",
+    "name": "約珥書",
+    "testament": "PL",
+    "chapters_count": 3,
+    "nameId": "Yoel"
+  },
+  {
+    "id": "amos",
+    "name": "阿摩司書",
+    "testament": "PL",
+    "chapters_count": 9,
+    "nameId": "Amos"
+  },
+  {
+    "id": "obaja",
+    "name": "俄巴底亞書",
+    "testament": "PL",
+    "chapters_count": 1,
+    "nameId": "Obaja"
+  },
+  {
+    "id": "yunus",
+    "name": "約拿書",
+    "testament": "PL",
+    "chapters_count": 4,
+    "nameId": "Yunus"
+  },
+  {
+    "id": "mikha",
+    "name": "彌迦書",
+    "testament": "PL",
+    "chapters_count": 7,
+    "nameId": "Mikha"
+  },
+  {
+    "id": "nahum",
+    "name": "那鴻書",
+    "testament": "PL",
+    "chapters_count": 3,
+    "nameId": "Nahum"
+  },
+  {
+    "id": "habakuk",
+    "name": "哈巴谷書",
+    "testament": "PL",
+    "chapters_count": 3,
+    "nameId": "Habakuk"
+  },
+  {
+    "id": "zefanya",
+    "name": "西番雅書",
+    "testament": "PL",
+    "chapters_count": 3,
+    "nameId": "Zefanya"
+  },
+  {
+    "id": "hagai",
+    "name": "哈該書",
+    "testament": "PL",
+    "chapters_count": 2,
+    "nameId": "Hagai"
+  },
+  {
+    "id": "zakharia",
+    "name": "撒迦利亞書",
+    "testament": "PL",
+    "chapters_count": 14,
+    "nameId": "Zakharia"
+  },
+  {
+    "id": "maleakhi",
+    "name": "瑪拉基書",
+    "testament": "PL",
+    "chapters_count": 4,
+    "nameId": "Maleakhi"
+  },
+  {
+    "id": "matius",
+    "name": "馬太福音",
+    "testament": "PB",
+    "chapters_count": 28,
+    "nameId": "Matius"
+  },
+  {
+    "id": "markus",
+    "name": "馬可福音",
+    "testament": "PB",
+    "chapters_count": 16,
+    "nameId": "Markus"
+  },
+  {
+    "id": "lukas",
+    "name": "路加福音",
+    "testament": "PB",
+    "chapters_count": 24,
+    "nameId": "Lukas"
+  },
+  {
+    "id": "yohanes",
+    "name": "約翰福音",
+    "testament": "PB",
+    "chapters_count": 21,
+    "nameId": "Yohanes"
+  },
+  {
+    "id": "kisah-para-rasul",
+    "name": "使徒行傳",
+    "testament": "PB",
+    "chapters_count": 28,
+    "nameId": "Kisah Para Rasul"
+  },
+  {
+    "id": "roma",
+    "name": "羅馬書",
+    "testament": "PB",
+    "chapters_count": 16,
+    "nameId": "Roma"
+  },
+  {
+    "id": "1-korintus",
+    "name": "哥林多前書",
+    "testament": "PB",
+    "chapters_count": 16,
+    "nameId": "1 Korintus"
+  },
+  {
+    "id": "2-korintus",
+    "name": "哥林多後書",
+    "testament": "PB",
+    "chapters_count": 13,
+    "nameId": "2 Korintus"
+  },
+  {
+    "id": "galatia",
+    "name": "加拉太書",
+    "testament": "PB",
+    "chapters_count": 6,
+    "nameId": "Galatia"
+  },
+  {
+    "id": "efesus",
+    "name": "以弗所書",
+    "testament": "PB",
+    "chapters_count": 6,
+    "nameId": "Efesus"
+  },
+  {
+    "id": "filipi",
+    "name": "腓立比書",
+    "testament": "PB",
+    "chapters_count": 4,
+    "nameId": "Filipi"
+  },
+  {
+    "id": "kolose",
+    "name": "歌羅西書",
+    "testament": "PB",
+    "chapters_count": 4,
+    "nameId": "Kolose"
+  },
+  {
+    "id": "1-tesalonika",
+    "name": "帖撒羅尼迦前書",
+    "testament": "PB",
+    "chapters_count": 5,
+    "nameId": "1 Tesalonika"
+  },
+  {
+    "id": "2-tesalonika",
+    "name": "帖撒羅尼迦後書",
+    "testament": "PB",
+    "chapters_count": 3,
+    "nameId": "2 Tesalonika"
+  },
+  {
+    "id": "1-timotius",
+    "name": "提摩太前書",
+    "testament": "PB",
+    "chapters_count": 6,
+    "nameId": "1 Timotius"
+  },
+  {
+    "id": "2-timotius",
+    "name": "提摩太後書",
+    "testament": "PB",
+    "chapters_count": 4,
+    "nameId": "2 Timotius"
+  },
+  {
+    "id": "titus",
+    "name": "提多書",
+    "testament": "PB",
+    "chapters_count": 3,
+    "nameId": "Titus"
+  },
+  {
+    "id": "filemon",
+    "name": "腓利門書",
+    "testament": "PB",
+    "chapters_count": 1,
+    "nameId": "Filemon"
+  },
+  {
+    "id": "ibrani",
+    "name": "希伯來書",
+    "testament": "PB",
+    "chapters_count": 13,
+    "nameId": "Ibrani"
+  },
+  {
+    "id": "yakobus",
+    "name": "雅各書",
+    "testament": "PB",
+    "chapters_count": 5,
+    "nameId": "Yakobus"
+  },
+  {
+    "id": "1-petrus",
+    "name": "彼得前書",
+    "testament": "PB",
+    "chapters_count": 5,
+    "nameId": "1 Petrus"
+  },
+  {
+    "id": "2-petrus",
+    "name": "彼得後書",
+    "testament": "PB",
+    "chapters_count": 3,
+    "nameId": "2 Petrus"
+  },
+  {
+    "id": "1-yohanes",
+    "name": "約翰一書",
+    "testament": "PB",
+    "chapters_count": 5,
+    "nameId": "1 Yohanes"
+  },
+  {
+    "id": "2-yohanes",
+    "name": "約翰二書",
+    "testament": "PB",
+    "chapters_count": 1,
+    "nameId": "2 Yohanes"
+  },
+  {
+    "id": "3-yohanes",
+    "name": "約翰三書",
+    "testament": "PB",
+    "chapters_count": 1,
+    "nameId": "3 Yohanes"
+  },
+  {
+    "id": "yudas",
+    "name": "猶大書",
+    "testament": "PB",
+    "chapters_count": 1,
+    "nameId": "Yudas"
+  },
+  {
+    "id": "wahyu",
+    "name": "啟示錄",
+    "testament": "PB",
+    "chapters_count": 22,
+    "nameId": "Wahyu"
+  }
+]

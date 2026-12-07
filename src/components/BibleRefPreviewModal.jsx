@@ -12,7 +12,8 @@ const PREVIEW_LANGS = [
   { id: 'kjv', label: 'KJV' },
   { id: 'asv', label: 'ASV' },
   { id: 'net', label: 'NET' },
-  { id: 'scofield', label: 'Scofield' }
+  { id: 'scofield', label: 'Scofield' },
+  { id: 'zh', label: '中文' }
 ];
 
 export default function BibleRefPreviewModal({
@@ -68,7 +69,7 @@ export default function BibleRefPreviewModal({
       try {
         let bookData = PREVIEW_CACHE[cacheKey];
         if (!bookData) {
-          const url = ['tb', 'kjv', 'asv', 'net', 'scofield', 'en'].includes(targetLang)
+          const url = ['tb', 'kjv', 'asv', 'net', 'scofield', 'en', 'zh'].includes(targetLang)
             ? `/bible/${targetLang}/${parsed.bookId}.json`
             : `/bible/${parsed.bookId}.json`;
 

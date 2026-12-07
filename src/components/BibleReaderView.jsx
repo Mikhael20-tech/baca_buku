@@ -28,7 +28,8 @@ const PARALLEL_TRANSLATIONS = [
   { id: 'kjv', code: 'KJV', name: 'King James (1769)' },
   { id: 'asv', code: 'ASV', name: 'American Standard' },
   { id: 'net', code: 'NET', name: 'NET Bible' },
-  { id: 'scofield', code: 'SCO', name: 'Scofield 1917' }
+  { id: 'scofield', code: 'SCO', name: 'Scofield 1917' },
+  { id: 'zh', code: '中文', name: '中文恢復本 (RCV-ZH)' }
 ];
 
 const getTranslationLabel = (lang) => {
@@ -288,7 +289,7 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
   // 1. Fetch Daftar 66 Kitab
   useEffect(() => {
     let booksUrl = '/bible/books.json';
-    if (['tb', 'kjv', 'asv', 'net', 'scofield', 'en'].includes(bibleLang)) {
+    if (['tb', 'kjv', 'asv', 'net', 'scofield', 'en', 'zh'].includes(bibleLang)) {
       booksUrl = `/bible/${bibleLang}/books.json`;
     }
 
@@ -310,7 +311,7 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
 
     if (viewMode === 'parallel') {
       const getLangUrl = (lang) => {
-        if (['tb', 'kjv', 'asv', 'net', 'scofield', 'en'].includes(lang)) {
+        if (['tb', 'kjv', 'asv', 'net', 'scofield', 'en', 'zh'].includes(lang)) {
           return `/bible/${lang}/${selectedBookId}.json?v=2`;
         }
         return `/bible/${selectedBookId}.json?v=2`;
@@ -341,7 +342,7 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
     } else {
       setParallelBookData(null);
       let primaryUrl = `/bible/${selectedBookId}.json?v=2`;
-      if (['tb', 'kjv', 'asv', 'net', 'scofield', 'en'].includes(bibleLang)) {
+      if (['tb', 'kjv', 'asv', 'net', 'scofield', 'en', 'zh'].includes(bibleLang)) {
         primaryUrl = `/bible/${bibleLang}/${selectedBookId}.json?v=2`;
       }
 
@@ -381,7 +382,7 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
       const nextBook = books[currentIdx + 1];
       const timer = setTimeout(() => {
         let nextUrl = `/bible/${nextBook.id}.json?v=2`;
-        if (['tb', 'kjv', 'asv', 'net', 'scofield', 'en'].includes(bibleLang)) {
+        if (['tb', 'kjv', 'asv', 'net', 'scofield', 'en', 'zh'].includes(bibleLang)) {
           nextUrl = `/bible/${bibleLang}/${nextBook.id}.json?v=2`;
         }
         fetch(nextUrl).catch(() => {});
@@ -1294,6 +1295,22 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
                   title="The Scofield Reference Bible 1917"
                 >
                   Scofield
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewMode('single');
+                    setBibleLang('zh');
+                    localStorage.setItem('bible_language', 'zh');
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs sm:text-[13px] font-sans font-semibold tracking-wider transition-all ${
+                    viewMode === 'single' && bibleLang === 'zh'
+                      ? 'bg-[#3B4B34] text-[#F4EFE6] shadow-xs'
+                      : `${themeStyles.text} opacity-60 hover:opacity-100`
+                  }`}
+                  title="Alkitab Versi Pemulihan Bahasa Mandarin (中文恢復本)"
+                >
+                  中文
                 </button>
                 <button
                   type="button"
