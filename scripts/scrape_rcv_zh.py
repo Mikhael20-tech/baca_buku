@@ -21,6 +21,8 @@ ZH_BOOK_NAMES = [
     "約翰三書", "猶大書", "啟示錄"
 ]
 
+SUB_LABELS = ['上', '下', '中']
+
 def fetch_json(path, retries=3):
     for attempt in range(retries):
         try:
@@ -34,11 +36,8 @@ def fetch_json(path, retries=3):
     return []
 
 def build_marked_segment(text, fns, crs):
-    # Collect all insertions: (position, sort_order, tag_string)
-    # Note: if fn and cr share same loc, fn comes first (1a)
     inserts = []
     for fn in fns:
-        # API uses 1-based character index (loc=1 means before index 0)
         loc = max(0, min((fn.get('note_loc') or 1) - 1, len(text)))
         n = fn.get('note_num', 1)
         inserts.append((loc, 0, f'<fn n="{n}"/>'))
@@ -49,7 +48,6 @@ def build_marked_segment(text, fns, crs):
             inserts.append((loc, 1, f'<cr l="{lbl}"/>'))
     if not inserts:
         return text
-    # Sort descending by (loc, sort_order) so inserting from right to left preserves indices and puts fn before cr at equal loc
     inserts.sort(key=lambda x: (x[0], x[1]), reverse=True)
     res = text
     for loc, _, tag in inserts:
@@ -105,21 +103,33 @@ def fetch_chapter(book_num, chap_num):
         segs = sorted(verse_segments[seg], key=lambda x: x.get('unit_code', 0))
         plain_parts = []
         marked_parts = []
+        sub_segs = []
         for s in segs:
             txt = (s.get('content') or '').strip()
             unit = s.get('unit_code', 0)
-            plain_parts.append(txt)
-            marked_parts.append(build_marked_segment(
+            marked_txt = build_marked_segment(
                 txt,
                 fn_by_seg_unit.get((seg, unit), []),
                 cr_by_seg_unit.get((seg, unit), [])
-            ))
-        verses_out.append({
+            )
+            plain_parts.append(txt)
+            marked_parts.append(marked_txt)
+            sub_segs.append({
+                'unit_code': unit,
+                'text': txt,
+                'marked_text': marked_txt,
+                'outlines': []
+            })
+
+        v_obj = {
             'verse': seg,
             'text': ''.join(plain_parts),
             'marked_text': ''.join(marked_parts),
             'outlines': None
-        })
+        }
+        if len(sub_segs) > 1:
+            v_obj['_sub_segs'] = sub_segs
+        verses_out.append(v_obj)
 
     return chap_num, {
         'chapter': chap_num,
@@ -138,7 +148,6 @@ def parse_book_intro(book_num):
         c = (item.get('content') or '').strip()
         if not c:
             continue
-        # Typical format: "著者　摩西..." or "主題　..."
         parts = c.split('　', 1)
         if len(parts) == 2:
             k, v = parts[0].strip(), parts[1].strip()
@@ -167,7 +176,6 @@ def main():
                 c_num, c_data = fut.result()
                 chapters[str(c_num)] = c_data
 
-        # Fetch book intro & outlines
         intro_obj = parse_book_intro(book_num)
         outlines_raw = fetch_json(
             f'/api/getOutlines?VERSION=1&output[]=level&output[]=outline_content&output[]=related_chapters&output[]=related_number&output[]=related_section_code&chapter_code={book_num}&ORDER=volume_order'
@@ -175,16 +183,61 @@ def main():
         for o in (outlines_raw or []):
             ch_str = str(o.get('related_chapters') or 1)
             v_num = int(o.get('related_number') or 1)
+            sec_code = int(o.get('related_section_code') or 0)
             o_text = (o.get('outline_content') or '').strip()
             if not o_text or ch_str not in chapters:
                 continue
             chapters[ch_str]['outlines'].append({'verse': v_num, 'text': o_text})
             for v in chapters[ch_str]['verses']:
                 if v['verse'] == v_num:
-                    if v['outlines'] is None:
-                        v['outlines'] = []
-                    v['outlines'].append(o_text)
+                    if '_sub_segs' in v and sec_code > 0:
+                        # Attach to matching unit_code sub-segment
+                        matched = False
+                        for ss in v['_sub_segs']:
+                            if ss['unit_code'] == sec_code:
+                                ss['outlines'].append(o_text)
+                                matched = True
+                                break
+                        if not matched:
+                            v['_sub_segs'][0]['outlines'].append(o_text)
+                    else:
+                        if '_sub_segs' in v:
+                            v['_sub_segs'][0]['outlines'].append(o_text)
+                        if v['outlines'] is None:
+                            v['outlines'] = []
+                        v['outlines'].append(o_text)
                     break
+
+        # Finalize sub_verses only when a multi-segment verse actually has mid-verse outlines
+        for ch in chapters.values():
+            for v in ch['verses']:
+                subs = v.pop('_sub_segs', None)
+                if subs and any(ss['outlines'] for ss in subs[1:]):
+                    n_subs = len(subs)
+                    sub_verses = []
+                    for s_i, ss in enumerate(subs):
+                        if n_subs == 2:
+                            suffix = '上' if s_i == 0 else '下'
+                        elif n_subs == 3:
+                            suffix = ['上', '中', '下'][s_i]
+                        else:
+                            suffix = chr(97 + s_i)
+                        sub_verses.append({
+                            'label': f"{v['verse']}{suffix}",
+                            'text': ss['text'],
+                            'marked_text': ss['marked_text'],
+                            'outlines': ss['outlines']
+                        })
+                    v['sub_verses'] = sub_verses
+                    # Clear verse-level outlines so they aren't duplicated above sub_verses[0]
+                    v['outlines'] = None
+                elif subs:
+                    # Keep normal unified verse if no mid-verse outline splits it
+                    all_o = []
+                    for ss in subs:
+                        all_o.extend(ss['outlines'])
+                    if all_o:
+                        v['outlines'] = all_o
 
         ordered_chapters = {str(c): chapters[str(c)] for c in range(1, chapters_count + 1) if str(c) in chapters}
         book_json = {
@@ -198,7 +251,7 @@ def main():
         }
         with open(out_path, 'w', encoding='utf-8') as f:
             json.dump(book_json, f, ensure_ascii=False)
-        print(f'[{book_num}/66] Saved {book_id}.json ({chapters_count} ch, {len(outlines_raw or [])} outlines)', flush=True)
+        print(f'[{book_num}/66] Saved {book_id}.json ({chapters_count} ch)', flush=True)
 
 if __name__ == '__main__':
     main()

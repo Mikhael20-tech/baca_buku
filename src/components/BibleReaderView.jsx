@@ -2256,6 +2256,40 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
                         </div>
                       ) : (
                         /* Mode Tunggal (Normal) */
+                        item.sub_verses && item.sub_verses.length > 0 ? (
+                          <div className="space-y-3">
+                            {item.sub_verses.map((sub, sIdx) => (
+                              <div key={sIdx} className="space-y-2">
+                                {showOutlines && sub.outlines && sub.outlines.length > 0 && (
+                                  <div className="py-1.5 space-y-1 text-center">
+                                    {sub.outlines.map((oText, oIdx) => (
+                                      <p key={oIdx} className={`text-sm sm:text-base font-sans font-semibold tracking-tight ${themeStyles.accent}`}>
+                                        {oText}
+                                      </p>
+                                    ))}
+                                  </div>
+                                )}
+                                <div className="flex items-start gap-2.5">
+                                  <span className={`shrink-0 min-w-[1.75rem] sm:min-w-[2rem] h-7 sm:h-8 px-1.5 rounded-lg sm:rounded-xl font-mono text-[10px] sm:text-xs font-extrabold border flex items-center justify-center select-none shadow-2xs ${themeStyles.verseNum}`}>
+                                    {sub.label}
+                                  </span>
+                                  <div className="flex-1 min-w-0">
+                                    <p
+                                      className={`leading-relaxed ${themeStyles.text}`}
+                                      style={{
+                                        fontFamily: activeFontFamily,
+                                        fontSize: `${fontSize}px`,
+                                        lineHeight: 1.85
+                                      }}
+                                    >
+                                      {renderVerseText({ ...item, text: sub.text, marked_text: sub.marked_text }, bibleLang)}
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
                         <div className="flex items-start gap-2.5">
                           <span className={`shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl font-mono text-[10px] sm:text-xs font-extrabold border flex items-center justify-center select-none shadow-2xs ${themeStyles.verseNum}`}>
                             {item.verse}
@@ -2273,6 +2307,7 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
                             </p>
                           </div>
                         </div>
+                        )
                       )}
 
                       {/* Excerpt Catatan Pribadi (Jika Ada) */}
