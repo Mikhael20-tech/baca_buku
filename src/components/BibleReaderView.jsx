@@ -1195,10 +1195,10 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
     const key = `${selectedBookId}-${selectedChapter}-${vNum}`;
     const color = highlights[key];
     if (!color) return '';
-    if (color === 'yellow') return 'bg-amber-200/60 dark:bg-amber-900/40 border-l-4 border-amber-500 rounded-r-xl';
-    if (color === 'green') return 'bg-emerald-200/60 dark:bg-emerald-900/40 border-l-4 border-emerald-500 rounded-r-xl';
-    if (color === 'blue') return 'bg-sky-200/60 dark:bg-sky-900/40 border-l-4 border-sky-500 rounded-r-xl';
-    if (color === 'rose') return 'bg-rose-200/60 dark:bg-rose-900/40 border-l-4 border-rose-500 rounded-r-xl';
+    if (color === 'yellow') return 'bg-amber-200/75 dark:bg-amber-500/30 rounded px-1 py-0.5 box-decoration-clone';
+    if (color === 'green') return 'bg-emerald-200/75 dark:bg-emerald-500/30 rounded px-1 py-0.5 box-decoration-clone';
+    if (color === 'blue') return 'bg-sky-200/75 dark:bg-sky-500/30 rounded px-1 py-0.5 box-decoration-clone';
+    if (color === 'rose') return 'bg-rose-200/75 dark:bg-rose-500/30 rounded px-1 py-0.5 box-decoration-clone';
     return '';
   };
 
@@ -2386,7 +2386,9 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
                                         lineHeight: 1.85
                                       }}
                                     >
-                                      {renderVerseText({ ...item, text: sub.text, marked_text: sub.marked_text }, bibleLang)}
+                                      <span className={highlightClass}>
+                                        {renderVerseText({ ...item, text: sub.text, marked_text: sub.marked_text }, bibleLang)}
+                                      </span>
                                     </p>
                                   </div>
                                 </div>
@@ -2407,7 +2409,9 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
                                 lineHeight: 1.85
                               }}
                             >
-                              {renderVerseText(item, bibleLang)}
+                              <span className={highlightClass}>
+                                {renderVerseText(item, bibleLang)}
+                              </span>
                             </p>
                           </div>
                         </div>
