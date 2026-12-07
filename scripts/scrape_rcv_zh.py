@@ -38,11 +38,12 @@ def build_marked_segment(text, fns, crs):
     # Note: if fn and cr share same loc, fn comes first (1a)
     inserts = []
     for fn in fns:
-        loc = max(0, min(fn.get('note_loc', len(text)), len(text)))
+        # API uses 1-based character index (loc=1 means before index 0)
+        loc = max(0, min((fn.get('note_loc') or 1) - 1, len(text)))
         n = fn.get('note_num', 1)
         inserts.append((loc, 0, f'<fn n="{n}"/>'))
     for cr in crs:
-        loc = max(0, min(cr.get('loc', len(text)), len(text)))
+        loc = max(0, min((cr.get('loc') or 1) - 1, len(text)))
         lbl = cr.get('beaded', '')
         if lbl:
             inserts.append((loc, 1, f'<cr l="{lbl}"/>'))
@@ -160,7 +161,7 @@ def main():
 
         chapters_count = book['chapters_count']
         chapters = {}
-        with ThreadPoolExecutor(max_workers=10) as ex:
+        with ThreadPoolExecutor(max_workers=20) as ex:
             futures = [ex.submit(fetch_chapter, book_num, c) for c in range(1, chapters_count + 1)]
             for fut in as_completed(futures):
                 c_num, c_data = fut.result()
@@ -172,7 +173,7 @@ def main():
             f'/api/getOutlines?VERSION=1&output[]=level&output[]=outline_content&output[]=related_chapters&output[]=related_number&output[]=related_section_code&chapter_code={book_num}&ORDER=volume_order'
         )
         for o in (outlines_raw or []):
-            ch_str = str(o.get('related_section_code') or 1)
+            ch_str = str(o.get('related_chapters') or 1)
             v_num = int(o.get('related_number') or 1)
             o_text = (o.get('outline_content') or '').strip()
             if not o_text or ch_str not in chapters:
