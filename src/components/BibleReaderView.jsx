@@ -3004,7 +3004,7 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
                 <span className="px-3 py-1 rounded-full bg-[#3B4B34]/10 dark:bg-emerald-500/15 text-[#3B4B34] dark:text-emerald-400 border border-[#3B4B34]/20 font-sans font-bold text-[11px] tracking-wider uppercase shrink-0">
                   {activeFootnotePopup.lang === 'en' ? `Note ${activeFootnotePopup.noteIdx}` : `Catatan ${activeFootnotePopup.noteIdx}`}
                 </span>
-                <h3 className="font-serif font-bold text-xl sm:text-2xl text-[#1C1917] dark:text-[#F4EFE6] tracking-tight truncate">
+                <h3 className="font-sans font-bold text-xl sm:text-2xl text-[#1C1917] dark:text-[#F4EFE6] tracking-tight truncate">
                   {activeFootnotePopup.lang === 'en' ? (currentBookInfo.nameEn || currentBookInfo.name) : currentBookInfo.name} {selectedChapter}:{activeFootnotePopup.verse}
                 </h3>
               </div>
@@ -3024,7 +3024,7 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
                 <span className="text-[10px] uppercase font-bold tracking-wider text-[#8E9C75] dark:text-emerald-400">
                   {activeFootnotePopup.lang === 'en' ? 'Word / Phrase:' : 'Kata / Frasa:'}
                 </span>
-                <span className="font-serif font-bold text-[#1C1917] dark:text-[#F4EFE6] text-sm">
+                <span className="font-sans font-bold text-[#1C1917] dark:text-[#F4EFE6] text-sm">
                   {activeFootnotePopup.keyword}
                 </span>
               </div>
