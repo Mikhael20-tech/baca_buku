@@ -2442,7 +2442,7 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
                       {/* Floating Micro-Toolbar for Verse (Highlights, Note, Compare, Share, Bookmark, Copy) */}
                       {activeVerseMenu === item.verse && (
                         <div 
-                          className="absolute -top-11 left-2 sm:left-4 z-30 flex items-center gap-1 sm:gap-1.5 p-1 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-full shadow-2xl animate-fade-in"
+                          className="mt-2.5 ml-9 sm:ml-10 inline-flex items-center gap-1 sm:gap-1.5 p-1 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-full shadow-lg animate-fade-in"
                           onClick={(e) => e.stopPropagation()}
                         >
                           {/* Color Palette */}
