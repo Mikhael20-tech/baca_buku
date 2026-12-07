@@ -599,6 +599,110 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
     }
   };
 
+  const [crossRefRows, setCrossRefRows] = useState([]);
+  const [isLoadingCrossRefs, setIsLoadingCrossRefs] = useState(false);
+
+  useEffect(() => {
+    if (!activeFootnotePopup || !String(activeFootnotePopup.noteIdx).startsWith('串')) {
+      setCrossRefRows([]);
+      return;
+    }
+    const rawText = activeFootnotePopup.text || '';
+    const ZH_BOOKS = {
+      '創': 'kejadian', '出': 'keluaran', '利': 'imamat', '民': 'bilangan', '申': 'ulangan',
+      '書': 'yosua', '士': 'hakim-hakim', '得': 'rut', '撒上': '1-samuel', '撒下': '2-samuel',
+      '王上': '1-raja-raja', '王下': '2-raja-raja', '代上': '1-tawarikh', '代下': '2-tawarikh',
+      '拉': 'ezra', '尼': 'nehemia', '斯': 'ester', '伯': 'ayub', '詩': 'mazmur', '箴': 'amsal',
+      '傳': 'pengkhotbah', '歌': 'kidung-agung', '賽': 'yesaya', '耶': 'yeremia', '哀': 'ratapan',
+      '結': 'yehezkiel', '但': 'daniel', '何': 'hosea', '珥': 'yoel', '摩': 'amos', '俄': 'obaja',
+      '拿': 'yunus', '彌': 'mikha', '鴻': 'nahum', '哈': 'habakuk', '番': 'zefanya', '該': 'hagai',
+      '亞': 'zakharia', '瑪': 'maleakhi', '太': 'matius', '可': 'markus', '路': 'lukas',
+      '約': 'yohanes', '徒': 'kisah-para-rasul', '羅': 'roma', '林前': '1-korintus', '林後': '2-korintus',
+      '加': 'galatia', '弗': 'efesus', '腓': 'filipi', '西': 'kolose', '帖前': '1-tesalonika',
+      '帖後': '2-tesalonika', '提前': '1-timotius', '提後': '2-timotius', '多': 'titus',
+      '門': 'filemon', '來': 'ibrani', '雅': 'yakobus', '彼前': '1-petrus', '彼後': '2-petrus',
+      '約一': '1-yohanes', '約二': '2-yohanes', '約三': '3-yohanes', '猶': 'yudas', '啟': 'wahyu'
+    };
+    const zhNumToInt = (s) => {
+      if (!s) return 0;
+      if (/^\d+$/.test(s)) return parseInt(s, 10);
+      const d = { '〇':0, '○':0, '零':0, '一':1, '二':2, '三':3, '四':4, '五':5, '六':6, '七':7, '八':8, '九':9 };
+      if (s === '十') return 10;
+      let total = 0;
+      if (s.includes('百')) {
+        const [h, rest] = s.split('百');
+        total += (h ? d[h] || 1 : 1) * 100;
+        s = rest;
+      }
+      if (s.includes('廿')) {
+        total += 20;
+        s = s.replace('廿', '');
+      } else if (s.includes('卅')) {
+        total += 30;
+        s = s.replace('卅', '');
+      } else if (s.includes('十')) {
+        const [t, rest] = s.split('十');
+        total += (t ? d[t] || 1 : 1) * 10;
+        s = rest;
+      }
+      for (const ch of s) {
+        if (d[ch] !== undefined) total += d[ch];
+      }
+      return total;
+    };
+
+    const bookKeys = Object.keys(ZH_BOOKS).sort((a, b) => b.length - a.length).join('|');
+    const tokens = rawText.split(/[；;，,、]/).map(t => t.trim()).filter(Boolean);
+    const parsedRefs = [];
+    let lastBookAbbr = '';
+    let lastBookId = '';
+    let lastChap = 1;
+
+    for (const tok of tokens) {
+      const clean = tok.replace(/^參/, '').trim();
+      const m = clean.match(new RegExp(`^(${bookKeys})?([一二三四五六七八九十廿卅百〇○零]+)?(\\d+)?`));
+      if (!m) continue;
+      const bAbbr = m[1] || lastBookAbbr;
+      const bId = ZH_BOOKS[bAbbr] || lastBookId;
+      if (!bId) continue;
+      const chap = m[2] ? zhNumToInt(m[2]) : lastChap;
+      const verse = m[3] ? parseInt(m[3], 10) : 1;
+      lastBookAbbr = bAbbr;
+      lastBookId = bId;
+      lastChap = chap;
+      parsedRefs.push({ abbr: bAbbr, bookId: bId, chapter: chap, verse, label: `${bAbbr} ${chap}:${verse}` });
+      if (parsedRefs.length >= 12) break;
+    }
+
+    if (parsedRefs.length === 0) {
+      setCrossRefRows([]);
+      return;
+    }
+
+    let cancelled = false;
+    setIsLoadingCrossRefs(true);
+    const uniqueBooks = [...new Set(parsedRefs.map(r => r.bookId))];
+    Promise.all(
+      uniqueBooks.map(id =>
+        fetch(`/bible/zh/${id}.json?v=2`)
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => [id, data])
+          .catch(() => [id, null])
+      )
+    ).then(results => {
+      if (cancelled) return;
+      const bookMap = Object.fromEntries(results);
+      const rows = parsedRefs.map(r => {
+        const chData = bookMap[r.bookId]?.chapters?.[String(r.chapter)];
+        const vObj = chData?.verses?.find(v => v.verse === r.verse);
+        return { ...r, text: vObj?.text || '' };
+      }).filter(r => r.text);
+      setCrossRefRows(rows);
+      setIsLoadingCrossRefs(false);
+    });
+    return () => { cancelled = true; };
+  }, [activeFootnotePopup]);
+
   const handleOpenFootnote = (verseNum, noteIdx, foundNote, noteLang = bibleLang) => {
     const key = `${verseNum}-${noteIdx}`;
     setActiveNoteKey(key);
@@ -3147,6 +3251,43 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
               >
                 {renderFootnoteTextWithLinks(activeFootnotePopup.text, activeFootnotePopup.lang || bibleLang)}
               </div>
+
+              {/* Tabel 出處 | 結果 untuk 串珠 (Rujukan Silang Mandarin) */}
+              {String(activeFootnotePopup.noteIdx).startsWith('串') && (
+                <div className="mt-4">
+                  {isLoadingCrossRefs ? (
+                    <div className="text-xs text-[#78716C] dark:text-zinc-400 py-2">Memuat ayat rujukan...</div>
+                  ) : crossRefRows.length > 0 && (
+                    <div className="rounded-xl border border-purple-300/70 dark:border-purple-700/50 overflow-hidden text-xs sm:text-sm">
+                      <div className="grid grid-cols-[88px_1fr] bg-purple-50/90 dark:bg-purple-950/50 text-purple-900 dark:text-purple-200 font-bold border-b border-purple-200 dark:border-purple-800/60">
+                        <div className="px-2.5 py-1.5 border-r border-purple-200 dark:border-purple-800/60">出處</div>
+                        <div className="px-2.5 py-1.5">結果</div>
+                      </div>
+                      <div className="divide-y divide-purple-100 dark:divide-purple-900/40 bg-white/80 dark:bg-zinc-900/60">
+                        {crossRefRows.map((row, rIdx) => (
+                          <div key={rIdx} className="grid grid-cols-[88px_1fr]">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                handleCloseFootnote();
+                                setSelectedBookId(row.bookId);
+                                setSelectedChapter(row.chapter);
+                                setHighlightedVerse(row.verse);
+                              }}
+                              className="px-2.5 py-2 border-r border-purple-100 dark:border-purple-900/40 text-sky-600 dark:text-sky-400 hover:underline font-semibold text-left cursor-pointer shrink-0"
+                            >
+                              {row.label}
+                            </button>
+                            <div className="px-2.5 py-2 text-[#1C1917] dark:text-zinc-200 leading-relaxed">
+                              {row.text}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Footer Buttons */}
