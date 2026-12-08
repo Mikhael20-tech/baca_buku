@@ -1060,16 +1060,27 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
                   ) : (
                     <>
                       <p className="text-sm sm:text-base whitespace-pre-line leading-relaxed text-zinc-200 font-medium font-sans">
-                        {slide.markedContent && slide.markedContent.includes('<fn n=')
-                          ? slide.markedContent.split(/<fn n="(\d+)"\/>/).map((part, i) => {
-                              if (i % 2 === 0) return <span key={i}>{part}</span>;
-                              const superscripts = ['¹','²','³','⁴','⁵','⁶','⁷','⁸','⁹'];
-                              const idxNum = parseInt(part, 10) - 1;
-                              return (
-                                <sup key={i} className="text-amber-400 font-bold text-[10px] mx-0.5">
-                                  {superscripts[idxNum] ?? `(${part})`}
-                                </sup>
-                              );
+                        {slide.markedContent && (slide.markedContent.includes('<fn n=') || slide.markedContent.includes('<cr l='))
+                          ? slide.markedContent.split(/(<fn n="\d+"\/>|<cr l="[^"]+"\/>)/g).map((part, i) => {
+                              const fnM = part.match(/<fn n="(\d+)"\/>/);
+                              if (fnM) {
+                                const superscripts = ['¹','²','³','⁴','⁵','⁶','⁷','⁸','⁹'];
+                                const idxNum = parseInt(fnM[1], 10) - 1;
+                                return (
+                                  <sup key={i} className="text-amber-400 font-bold text-[10px] mx-0.5">
+                                    {superscripts[idxNum] ?? `(${fnM[1]})`}
+                                  </sup>
+                                );
+                              }
+                              const crM = part.match(/<cr l="([^"]+)"\/>/);
+                              if (crM) {
+                                return (
+                                  <sup key={i} className="text-sky-400 font-bold text-[10px] mx-0.5">
+                                    {crM[1]}
+                                  </sup>
+                                );
+                              }
+                              return <span key={i}>{part}</span>;
                             })
                           : slide.content}
                       </p>
