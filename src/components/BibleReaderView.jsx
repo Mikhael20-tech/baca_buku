@@ -1097,6 +1097,62 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
   // Helper render teks catatan kaki dengan referensi yang bisa diklik
   const renderFootnoteTextWithLinks = (text, footnoteLang = bibleLang) => {
     if (!text) return null;
+
+    if (footnoteLang === 'zh' || /[\u4e00-\u9fff]/.test(text)) {
+      const ZH_BOOK_NAMES_MAP = {
+        '創': 'Kejadian', '出': 'Keluaran', '利': 'Imamat', '民': 'Bilangan', '申': 'Ulangan',
+        '書': 'Yosua', '士': 'Hakim-hakim', '得': 'Rut', '撒上': '1 Samuel', '撒下': '2 Samuel',
+        '王上': '1 Raja-raja', '王下': '2 Raja-raja', '代上': '1 Tawarikh', '代下': '2 Tawarikh',
+        '拉': 'Ezra', '尼': 'Nehemia', '斯': 'Ester', '伯': 'Ayub', '詩': 'Mazmur', '箴': 'Amsal',
+        '傳': 'Pengkhotbah', '歌': 'Kidung Agung', '賽': 'Yesaya', '耶': 'Yeremia', '哀': 'Ratapan',
+        '結': 'Yehezkiel', '但': 'Daniel', '何': 'Hosea', '珥': 'Yoel', '摩': 'Amos', '俄': 'Obaja',
+        '拿': 'Yunus', '彌': 'Mikha', '鴻': 'Nahum', '哈': 'Habakuk', '番': 'Zefanya', '該': 'Hagai',
+        '亞': 'Zakharia', '瑪': 'Maleakhi', '太': 'Matius', '可': 'Markus', '路': 'Lukas',
+        '約': 'Yohanes', '徒': 'Kisah Para Rasul', '羅': 'Roma', '林前': '1 Korintus', '林後': '2 Korintus',
+        '加': 'Galatia', '弗': 'Efesus', '腓': 'Filipi', '西': 'Kolose', '帖前': '1 Tesalonika',
+        '帖後': '2 Tesalonika', '提前': '1 Timotius', '提後': '2 Timotius', '多': 'Titus',
+        '門': 'Filemon', '來': 'Ibrani', '雅': 'Yakobus', '彼前': '1 Petrus', '彼後': '2 Petrus',
+        '約一': '1 Yohanes', '約二': '2 Yohanes', '約三': '3 Yohanes', '猶': 'Yudas', '啟': 'Wahyu'
+      };
+      const zhNum = (s) => {
+        if (!s) return 1;
+        const d = { '〇':0, '○':0, '零':0, '一':1, '二':2, '三':3, '四':4, '五':5, '六':6, '七':7, '八':8, '九':9 };
+        if (s === '十') return 10;
+        let total = 0;
+        if (s.includes('百')) { const [h, r] = s.split('百'); total += (h ? d[h] || 1 : 1) * 100; s = r; }
+        if (s.includes('廿')) { total += 20; s = s.replace('廿', ''); }
+        else if (s.includes('卅')) { total += 30; s = s.replace('卅', ''); }
+        else if (s.includes('十')) { const [t, r] = s.split('十'); total += (t ? d[t] || 1 : 1) * 10; s = r; }
+        for (const ch of s) { if (d[ch] !== undefined) total += d[ch]; }
+        return total || 1;
+      };
+      const keys = Object.keys(ZH_BOOK_NAMES_MAP).sort((a, b) => b.length - a.length).join('|');
+      const zhRegex = new RegExp(`((?:${keys})[一二三四五六七八九十廿卅百〇○零]+\\d+(?:[上中下])?(?:[～\\-]\\d+(?:[上中下])?)?)`, 'g');
+      const parts = text.split(zhRegex);
+      return parts.map((part, idx) => {
+        const m = part.match(new RegExp(`^(${keys})([一二三四五六七八九十廿卅百〇○零]+)(\\d+)`));
+        if (m) {
+          const bookNameId = ZH_BOOK_NAMES_MAP[m[1]];
+          const chap = zhNum(m[2]);
+          const verse = parseInt(m[3], 10);
+          return (
+            <button
+              key={idx}
+              onClick={(e) => {
+                e.stopPropagation();
+                setPreviewReference({ text: `${bookNameId} ${chap}:${verse}`, lang: 'zh' });
+              }}
+              className="inline-flex items-center px-2 py-0.5 mx-0.5 rounded-full font-sans text-xs sm:text-[13px] font-bold bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 hover:bg-sky-600 hover:text-white border border-sky-500/25 transition-all duration-150 select-none cursor-pointer shadow-2xs"
+              title={`Lihat ayat: ${bookNameId} ${chap}:${verse}`}
+            >
+              {part}
+            </button>
+          );
+        }
+        return part;
+      });
+    }
+
     const regex = /(\b(?:[1-3]\s*[A-Za-z]+|[A-Za-z]+)\.?\s+\d+:\d+(?:-\d+)?\b)/g;
     const parts = text.split(regex);
 
