@@ -1174,10 +1174,10 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
               e.stopPropagation();
               handleOpenFootnote(item.verse, `串${crLabel}`, foundCr ? { keyword: `串珠 ${crLabel}`, text: foundCr.text } : null, sourceLang);
             }}
-            className={`inline-flex items-center justify-center px-1 mx-0.25 -translate-y-1 rounded text-[11px] font-bold font-sans cursor-pointer select-none transition-all duration-200 ${
+            className={`inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 mx-0.5 -translate-y-1 rounded-full text-[11px] font-bold font-sans cursor-pointer select-none transition-all duration-200 shadow-2xs ${
               activeNoteKey === `${item.verse}-串${crLabel}`
-                ? 'bg-sky-600 text-white scale-110 shadow-sm'
-                : 'text-sky-600 dark:text-sky-400 hover:bg-sky-500/15 hover:scale-110 active:scale-95'
+                ? 'bg-sky-600 text-white scale-110 shadow-md ring-2 ring-sky-400'
+                : 'bg-sky-500/15 dark:bg-sky-400/20 text-sky-700 dark:text-sky-300 hover:bg-sky-500 hover:text-white dark:hover:bg-sky-500 dark:hover:text-white hover:scale-115 active:scale-95'
             }`}
             style={{ textDecoration: 'none' }}
             title={`串珠 ${crLabel}: ${foundCr?.text || ''}`}
