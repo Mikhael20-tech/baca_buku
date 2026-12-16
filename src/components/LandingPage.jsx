@@ -211,11 +211,9 @@ export default function LandingPage({
           
           {/* Logo & Brand */}
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <img
-              src="/logo.png"
-              alt="Baca"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl shadow-md shadow-[#3B4B34]/20 btn-lift object-cover"
-            />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#3B4B34] text-[#F4EFE6] flex items-center justify-center shadow-md shadow-[#3B4B34]/20 btn-lift">
+              <Utensils className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-amber-200" />
+            </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="font-extrabold text-xl sm:text-2xl tracking-tight text-[#1C1917] font-serif">
