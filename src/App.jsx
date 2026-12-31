@@ -458,7 +458,7 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState('');
   const [authModalRole, setAuthModalRole] = useState('reader'); // 'reader' | 'admin'
   const [userDashboardTab, setUserDashboardTab] = useState('santapan');
-  const [adminDashboardTab, setAdminDashboardTab] = useState('books');
+  const [adminDashboardTab, setAdminDashboardTab] = useState('users');
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedDetailBook, setSelectedDetailBook] = useState(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -1189,7 +1189,6 @@ export default function App() {
           <React.Suspense fallback={<ViewLoadingFallback text="Memuat Alkitab Pemulihan..." />}>
             <BibleReaderView 
               onBackToHome={() => setViewMode('landing')} 
-              onOpenLibrary={() => setViewMode('library')} 
               onOpenBook={handleOpenBook}
               allBooks={books}
             />
@@ -1241,7 +1240,6 @@ export default function App() {
               initialTab={kidungInitialTab}
               initialSongId={kidungInitialSongId}
               onBackToHome={() => setViewMode('landing')} 
-              onOpenLibrary={() => setViewMode('library')} 
               onOpenBible={() => setViewMode('bible')}
               onOpenPresenter={() => setViewMode('presenter')}
             />
@@ -1414,11 +1412,10 @@ export default function App() {
                 >
                   Baca.
                 </button>
-                <span className="text-[10px] font-bold tracking-widest uppercase px-2 py-0.5 rounded-full bg-[#8E9C75]/25 text-[#3B4B34] border border-[#8E9C75]/30 whitespace-nowrap hidden 2xl:inline-flex">
-                  Mari Makan Tuhan
+                <span className="text-[10px] font-bold tracking-widest uppercase px-2.5 py-0.5 rounded-full bg-[#3B4B34]/10 text-[#3B4B34] border border-[#3B4B34]/20 whitespace-nowrap hidden 2xl:inline-flex">
+                  Ministry Suite
                 </span>
               </div>
-              <p className="text-[11px] text-[#78716C] hidden xl:block whitespace-nowrap">Perpustakaan Santapan Hayat &amp; Alkitab Pemulihan</p>
             </div>
           </div>
 
@@ -1432,15 +1429,22 @@ export default function App() {
             </button>
 
             <button
-              onClick={() => setViewMode('library')}
+              onClick={() => {
+                if (!isLoggedIn) {
+                  setIsAuthModalOpen(true);
+                  showToast('Silakan masuk akun terlebih dahulu untuk membaca Alkitab.');
+                } else {
+                  setViewMode('bible');
+                }
+              }}
               className={`px-2.5 lg:px-3 py-1.5 rounded-full font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
-                viewMode === 'library'
+                viewMode === 'bible'
                   ? 'bg-[#3B4B34] text-white shadow-xs'
                   : 'text-[#78716C] hover:text-[#1C1917]'
               }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Katalog</span>
+              <span>Alkitab</span>
             </button>
 
             <button
@@ -1588,20 +1592,6 @@ export default function App() {
 
                     <DropdownMenuItem 
                       onClick={() => {
-                        setAdminDashboardTab('books');
-                        setViewMode('admin-dashboard');
-                      }}
-                      className="rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer flex items-center gap-2 hover:bg-white focus:bg-white"
-                    >
-                      <ShieldCheck className="w-4 h-4 text-amber-700" />
-                      <div>
-                        <p className="font-bold text-xs text-[#1C1917]">Dashboard Admin</p>
-                        <p className="text-[10px] text-[#78716C]">Kelola katalog, toko &amp; moderasi</p>
-                      </div>
-                    </DropdownMenuItem>
-
-                    <DropdownMenuItem 
-                      onClick={() => {
                         setAdminDashboardTab('users');
                         setViewMode('admin-dashboard');
                       }}
@@ -1609,8 +1599,22 @@ export default function App() {
                     >
                       <Users className="w-4 h-4 text-emerald-700" />
                       <div>
-                        <p className="font-bold text-xs text-[#1C1917]">Data Pengguna &amp; Langganan</p>
-                        <p className="text-[10px] text-[#78716C]">Kelola CRUD akun user &amp; paket</p>
+                        <p className="font-bold text-xs text-[#1C1917]">Kelola Pengguna</p>
+                        <p className="text-[10px] text-[#78716C]">Kelola akun user &amp; akses</p>
+                      </div>
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem 
+                      onClick={() => {
+                        setAdminDashboardTab('community');
+                        setViewMode('admin-dashboard');
+                      }}
+                      className="rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer flex items-center gap-2 hover:bg-white focus:bg-white"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-amber-700" />
+                      <div>
+                        <p className="font-bold text-xs text-[#1C1917]">Dashboard &amp; Moderasi</p>
+                        <p className="text-[10px] text-[#78716C]">Moderasi komunitas &amp; pengaturan</p>
                       </div>
                     </DropdownMenuItem>
 
@@ -1641,7 +1645,7 @@ export default function App() {
                       <div className="min-w-0 flex-1">
                         <p className="font-bold text-xs text-[#1C1917] truncate">{user?.full_name || 'Pembaca'}</p>
                         <p className="text-[10px] text-emerald-800 font-semibold uppercase tracking-wider">
-                          Paket: {userPlan?.tier ? userPlan.tier.toUpperCase() : 'PREMIUM'}
+                          Akun Pembaca
                         </p>
                       </div>
                     </div>
@@ -1674,17 +1678,6 @@ export default function App() {
                       </div>
                     </DropdownMenuItem>
 
-                    <DropdownMenuItem 
-                      onClick={() => setIsSubscriptionModalOpen(true)}
-                      className="rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer flex items-center gap-2 hover:bg-white focus:bg-white"
-                    >
-                      <Sparkles className="w-4 h-4 text-amber-600" />
-                      <div>
-                        <p className="font-bold text-xs text-[#1C1917]">Pilihan Paket Santapan</p>
-                        <p className="text-[10px] text-[#78716C]">Standart, Premium, Ultimate</p>
-                      </div>
-                    </DropdownMenuItem>
-
                     <DropdownMenuSeparator className="my-1 bg-[#1C1917]/10" />
 
                     <DropdownMenuItem 
@@ -1702,21 +1695,8 @@ export default function App() {
                     >
                       <LogIn className="w-4 h-4 text-amber-300" />
                       <div>
-                        <p className="font-bold text-xs text-white">Masuk / Daftar Akun</p>
-                        <p className="text-[10px] text-amber-100/80">Pilih peran di halaman login</p>
-                      </div>
-                    </DropdownMenuItem>
-
-                    <DropdownMenuSeparator className="my-1 bg-[#1C1917]/10" />
-
-                    <DropdownMenuItem 
-                      onClick={() => setIsSubscriptionModalOpen(true)}
-                      className="rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer flex items-center gap-2 hover:bg-white focus:bg-white"
-                    >
-                      <Smartphone className="w-4 h-4 text-blue-600" />
-                      <div>
-                        <p className="font-bold text-xs text-[#1C1917]">Paket &amp; Sinkron Toko</p>
-                        <p className="text-[10px] text-[#78716C]">Standart, Premium, Ultimate</p>
+                        <p className="font-bold text-xs text-white">Masuk ke Akun</p>
+                        <p className="text-[10px] text-amber-100/80">Akses akun pembaca &amp; pengelola</p>
                       </div>
                     </DropdownMenuItem>
                   </>
@@ -1758,15 +1738,15 @@ export default function App() {
 
               <button
                 onClick={() => {
-                  setViewMode('library');
+                  setViewMode('presenter');
                   setIsMobileMenuOpen(false);
                 }}
                 className={`flex items-center gap-2.5 p-3 rounded-2xl transition active:scale-95 ${
-                  viewMode === 'library' ? 'bg-[#3B4B34] text-white shadow-xs' : 'bg-white border border-[#1C1917]/10 text-[#1C1917]'
+                  viewMode === 'presenter' ? 'bg-[#3B4B34] text-white shadow-xs' : 'bg-white border border-[#1C1917]/10 text-[#1C1917]'
                 }`}
               >
-                <BookOpen className="w-4 h-4 text-amber-300" />
-                <span>Katalog Buku</span>
+                <Tv className="w-4 h-4 text-amber-300" />
+                <span>Live Stage</span>
               </button>
 
               <button
@@ -2115,11 +2095,12 @@ export default function App() {
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="font-serif font-bold text-sm text-[#1C1917]">Baca</span>
-            <span>• Pusat Pembacaan Firman &amp; Perpustakaan Hayat Digital</span>
+            <span>— Digital Ministry &amp; Worship Presenter Suite</span>
           </div>
           <div className="flex items-center gap-6">
             <button onClick={() => setViewMode('landing')} className="hover:text-[#1C1917] transition-colors">Beranda</button>
-            <button onClick={() => setViewMode('library')} className="hover:text-[#1C1917] transition-colors">Katalog Buku</button>
+            <button onClick={() => setViewMode('kidung')} className="hover:text-[#1C1917] transition-colors">Kidung &amp; Suplemen</button>
+            <button onClick={() => setViewMode('presenter')} className="hover:text-[#1C1917] transition-colors">Live Stage</button>
             <button 
               onClick={() => {
                 if (!isLoggedIn) {
@@ -2131,7 +2112,7 @@ export default function App() {
               }} 
               className="hover:text-[#1C1917] transition-colors"
             >
-              Alkitab (66 Kitab)
+              Alkitab (8 Terjemahan)
             </button>
             {isLoggedIn && userRole === 'reader' && (
               <button onClick={() => setViewMode('user-dashboard')} className="hover:text-[#1C1917] transition-colors font-bold text-[#3B4B34]">Dashboard Saya</button>
@@ -2282,13 +2263,13 @@ export default function App() {
         </button>
 
         <button
-          onClick={() => setViewMode('library')}
+          onClick={() => setViewMode('presenter')}
           className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-xl transition ${
-            viewMode === 'library' ? 'text-[#3B4B34] font-bold' : 'text-[#78716C] hover:text-[#1C1917]'
+            viewMode === 'presenter' ? 'text-[#3B4B34] font-bold' : 'text-[#78716C] hover:text-[#1C1917]'
           }`}
         >
-          <BookOpen className={`w-5 h-5 ${viewMode === 'library' ? 'stroke-[2.5]' : ''}`} />
-          <span className="text-[10px]">Katalog</span>
+          <Tv className={`w-5 h-5 ${viewMode === 'presenter' ? 'stroke-[2.5]' : ''}`} />
+          <span className="text-[10px]">Live Stage</span>
         </button>
 
         <button

@@ -176,20 +176,20 @@ export default function LandingPage({
 
   const faqs = [
     {
-      q: 'Apakah istilah "Makan Tuhan" benar-benar Alkitabiah?',
-      a: 'Sangat Alkitabiah. Dalam Injil Yohanes 6:57, Tuhan Yesus sendiri bersabda: "Sama seperti Bapa yang hidup mengutus Aku dan Aku hidup oleh Bapa, demikian juga barangsiapa yang memakan Aku, ia pun akan hidup oleh Aku." Tuhan Yesus memperkenalkan diri-Nya bukan sebagai filsafat di otak, melainkan sebagai Roti Hayat (Yohanes 6:35) dan Air Hayat (Yohanes 4:14) yang harus kita telan dan nikmati ke dalam batin roh kita.'
+      q: 'Terjemahan Alkitab apa saja yang tersedia di aplikasi ini?',
+      a: 'Tersedia 8 versi lengkap (66 Kitab PL & PB): Alkitab Versi Pemulihan (AVP), Terjemahan Baru (TB), Recovery Version (RCV English),中文恢復本 (Mandarin lengkap dengan catatan kaki & 串珠 rujukan silang), King James Version (KJV), American Standard Version (ASV), NET Bible, dan Scofield Reference Bible 1917.'
     },
     {
-      q: 'Apakah buku bisa diunduh atau dibaca secara offline?',
-      a: 'Tidak. Aplikasi Baca disajikan secara online (Cloud Streaming Reader). Seluruh buku dan santapan firman diakses secara online guna menjaga keamanan hak cipta penerbit serta memastikan seluruh catatan dan progres pembacaan Anda tersimpan aman dan tersinkronisasi di server cloud.'
+      q: 'Apa keunggulan fitur Live Stage Proyektor dibanding software presentasi biasa?',
+      a: 'Live Stage berjalan langsung di browser maupun aplikasi tanpa instalasi software berat. Operator dapat menayangkan ayat Alkitab beserta catatan kakinya, lirik Kidung & Suplemen, lagu kustom (KJ/NKB/PKJ), mengimpor file PPTX/PDF/Word/Gambar, menjalankan teks pengumuman, hingga mengontrol slide jarak jauh dari HP.'
     },
     {
-      q: 'Apa itu Meja Perjamuan FKKP?',
-      a: 'Meja Perjamuan menyajikan intisari FKKP (Firman Kudus untuk Kebangunan Pagi) hari itu. Mutiara kebenaran disaring menjadi butir-butir santapan ringkas, doa-makan serapan, dan terang inspirasi harian agar Anda dapat langsung memakannya dalam waktu singkat di awal fajar.'
+      q: 'Apakah mendukung lagu pujian dari luar Kidung & Suplemen?',
+      a: 'Ya. Selain 786 Kidung Rohani dan 372 Kidung Suplemen bawaan, Anda dapat menambahkan lagu kustom dari denominasi atau persekutuan mana pun serta menyimpan dan memuat ulang susunan acara (Setlist JSON) kapan saja.'
     },
     {
-      q: 'Apa bedanya paket Standart, Premium, dan Ultimate?',
-      a: 'Paket Standart (Gratis) memberi Anda akses penuh ke 66 Kitab Alkitab Versi Pemulihan dan FKKP edisi minggu ini. Paket Premium membuka seluruh 30 Seri Buku Karakter, 46 Pokok Pembinaan Dasar, dan penyimpanan catatan di Cloud. Paket Ultimate menambahkan fitur Meja Perjamuan lengkap tanpa batas, sinkronisasi multi-perangkat instan, serta jaminan akses pembaruan buku seumur hidup.'
+      q: 'Apakah ada biaya langganan atau paket berbayar?',
+      a: 'Tidak ada. Seluruh fitur pembaca Alkitab 8 terjemahan, catatan kaki, rujukan silang, Kidung, catatan renungan pribadi, dan Live Stage Proyektor dapat digunakan 100% gratis dan bebas iklan untuk mendukung studi pribadi, BFY, kelompok sel, maupun ibadah gereja.'
     }
   ];
 
@@ -276,29 +276,18 @@ export default function LandingPage({
               <span>Kidung</span>
             </Button>
 
-            {/* Live Stage Presenter Button (lg+) */}
+            {/* Live Stage Presenter Button (sm+) */}
             {onOpenPresenter && (
               <Button
-                variant="outline"
                 size="sm"
                 onClick={onOpenPresenter}
-                className="hidden lg:inline-flex rounded-full text-xs font-bold border-[#3B4B34]/30 text-[#3B4B34] hover:bg-[#3B4B34]/10 bg-white/70 h-8 sm:h-9 px-3 sm:px-3.5 shadow-xs btn-lift whitespace-nowrap"
+                className="hidden sm:inline-flex rounded-full text-xs font-bold bg-[#1C1917] hover:bg-[#3B4B34] text-[#F4EFE6] h-8 sm:h-9 px-3 sm:px-3.5 shadow-md btn-lift whitespace-nowrap items-center"
                 title="Buka Live Stage Presenter Console untuk Proyektor"
               >
-                <Tv className="w-3.5 h-3.5 mr-1 text-[#3B4B34]" />
+                <Tv className="w-3.5 h-3.5 mr-1.5 text-amber-300" />
                 <span>Live Stage</span>
               </Button>
             )}
-
-            {/* Katalog Buku Button (sm+: on mobile < sm, available in bottom nav & hamburger) */}
-            <Button
-              size="sm"
-              onClick={onEnterLibrary}
-              className="hidden sm:inline-flex rounded-full text-xs font-bold bg-[#1C1917] hover:bg-[#3B4B34] text-[#F4EFE6] h-8 sm:h-9 px-3 sm:px-3.5 shadow-md btn-lift whitespace-nowrap items-center"
-            >
-              <span>Katalog</span>
-              <ArrowRight className="w-3.5 h-3.5 ml-1 hidden md:inline" />
-            </Button>
 
             {/* Unified Portal & Account Dropdown */}
             <DropdownMenu>
@@ -344,24 +333,24 @@ export default function LandingPage({
                     </DropdownMenuLabel>
 
                     <DropdownMenuItem 
-                      onClick={() => onOpenAdminDashboard('books')}
-                      className="rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer flex items-center gap-2 hover:bg-white focus:bg-white"
-                    >
-                      <ShieldCheck className="w-4 h-4 text-amber-700" />
-                      <div>
-                        <p className="font-bold text-xs text-[#1C1917]">Dashboard Admin</p>
-                        <p className="text-[10px] text-[#78716C]">Kelola katalog, toko &amp; moderasi</p>
-                      </div>
-                    </DropdownMenuItem>
-
-                    <DropdownMenuItem 
                       onClick={() => onOpenAdminDashboard('users')}
                       className="rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer flex items-center gap-2 hover:bg-white focus:bg-white"
                     >
                       <Users className="w-4 h-4 text-emerald-700" />
                       <div>
-                        <p className="font-bold text-xs text-[#1C1917]">Data Pengguna &amp; Langganan</p>
-                        <p className="text-[10px] text-[#78716C]">Kelola CRUD akun user &amp; paket</p>
+                        <p className="font-bold text-xs text-[#1C1917]">Kelola Pengguna</p>
+                        <p className="text-[10px] text-[#78716C]">Kelola akun user &amp; akses</p>
+                      </div>
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem 
+                      onClick={() => onOpenAdminDashboard('community')}
+                      className="rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer flex items-center gap-2 hover:bg-white focus:bg-white"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-amber-700" />
+                      <div>
+                        <p className="font-bold text-xs text-[#1C1917]">Dashboard &amp; Moderasi</p>
+                        <p className="text-[10px] text-[#78716C]">Moderasi komunitas &amp; pengaturan</p>
                       </div>
                     </DropdownMenuItem>
 
@@ -420,17 +409,6 @@ export default function LandingPage({
                       </div>
                     </DropdownMenuItem>
 
-                    <DropdownMenuItem 
-                      onClick={onOpenPricing}
-                      className="rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer flex items-center gap-2 hover:bg-white focus:bg-white"
-                    >
-                      <Sparkles className="w-4 h-4 text-amber-600" />
-                      <div>
-                        <p className="font-bold text-xs text-[#1C1917]">Pilihan Paket Santapan</p>
-                        <p className="text-[10px] text-[#78716C]">Standart, Premium, Ultimate</p>
-                      </div>
-                    </DropdownMenuItem>
-
                     <DropdownMenuSeparator className="my-1 bg-[#1C1917]/10" />
 
                     <DropdownMenuItem 
@@ -450,19 +428,6 @@ export default function LandingPage({
                       <div>
                         <p className="font-bold text-xs text-white">Masuk ke Akun</p>
                         <p className="text-[10px] text-amber-100/80">Akses akun pembaca &amp; pengelola</p>
-                      </div>
-                    </DropdownMenuItem>
-
-                    <DropdownMenuSeparator className="my-1 bg-[#1C1917]/10" />
-
-                    <DropdownMenuItem 
-                      onClick={onOpenPricing}
-                      className="rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer flex items-center gap-2 hover:bg-white focus:bg-white"
-                    >
-                      <Sparkles className="w-4 h-4 text-amber-600" />
-                      <div>
-                        <p className="font-bold text-xs text-[#1C1917]">Pilihan Paket Santapan</p>
-                        <p className="text-[10px] text-[#78716C]">Standart, Premium, Ultimate</p>
                       </div>
                     </DropdownMenuItem>
                   </>
@@ -493,23 +458,12 @@ export default function LandingPage({
               <button
                 onClick={() => {
                   setIsMobileMenuOpen(false);
-                  onEnterLibrary();
+                  onOpenBible();
                 }}
                 className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#3B4B34] text-white shadow-xs active:scale-95 transition"
               >
-                <BookOpen className="w-4 h-4 text-amber-300" />
-                <span>Katalog Buku</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  onOpenBible();
-                }}
-                className="flex items-center gap-2.5 p-3 rounded-2xl bg-white border border-[#1C1917]/10 text-[#3B4B34] shadow-xs active:scale-95 transition"
-              >
-                <BookMarked className="w-4 h-4 text-[#3B4B34]" />
-                <span>Alkitab Pemulihan</span>
+                <BookMarked className="w-4 h-4 text-amber-300" />
+                <span>Alkitab (8 Versi)</span>
               </button>
 
               <button
@@ -529,10 +483,10 @@ export default function LandingPage({
                     setIsMobileMenuOpen(false);
                     onOpenPresenter();
                   }}
-                  className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#3B4B34]/10 border border-[#3B4B34]/20 text-[#3B4B34] shadow-xs active:scale-95 transition"
+                  className="flex items-center gap-2.5 p-3 rounded-2xl bg-white border border-[#1C1917]/10 text-[#3B4B34] shadow-xs active:scale-95 transition"
                 >
                   <Tv className="w-4 h-4 text-[#3B4B34]" />
-                  <span>Live Stage (Proyektor)</span>
+                  <span>Live Stage</span>
                 </button>
               )}
 
@@ -572,23 +526,7 @@ export default function LandingPage({
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="px-3 py-2 rounded-xl bg-white/70 border border-[#1C1917]/8 hover:bg-white flex items-center justify-between"
                 >
-                  <span>Meja Perjamuan</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#78716C]" />
-                </a>
-                <a
-                  href="#testimoni"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="px-3 py-2 rounded-xl bg-white/70 border border-[#1C1917]/8 hover:bg-white flex items-center justify-between"
-                >
-                  <span>Testimoni Nikmat</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#78716C]" />
-                </a>
-                <a
-                  href="#pilar"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="px-3 py-2 rounded-xl bg-white/70 border border-[#1C1917]/8 hover:bg-white flex items-center justify-between"
-                >
-                  <span>4 Pilar Hayat</span>
+                  <span>Fitur Utama</span>
                   <ChevronRight className="w-3.5 h-3.5 text-[#78716C]" />
                 </a>
                 <a
@@ -659,7 +597,7 @@ export default function LandingPage({
             className="mt-8 mx-auto max-w-2xl text-base sm:text-lg text-[#57534E] leading-relaxed font-sans font-normal w-anim"
             style={{ animationDelay: '850ms' }}
           >
-            Satu platform ringan untuk <span className="font-semibold text-[#1C1917]">studi firman pribadi (7 terjemahan &amp; catatan kaki)</span>, persekutuan BFY &amp; kelompok sel, hingga <span className="font-semibold text-[#1C1917]">Live Stage Proyektor Ibadah</span> lengkap dengan Kidung, lagu kustom, dan presentasi.
+            Satu platform ringan untuk <span className="font-semibold text-[#1C1917]">studi firman pribadi (8 terjemahan &amp; catatan kaki)</span>, persekutuan BFY &amp; kelompok sel, hingga <span className="font-semibold text-[#1C1917]">Live Stage Proyektor Ibadah</span> lengkap dengan Kidung, lagu kustom, dan presentasi.
           </p>
 
           {/* CTA Buttons */}
@@ -669,21 +607,21 @@ export default function LandingPage({
           >
             <Button
               size="lg"
-              onClick={onEnterLibrary}
+              onClick={onOpenBible}
               className="w-full sm:w-auto rounded-full bg-[#1C1917] hover:bg-[#3B4B34] text-[#F4EFE6] text-sm font-bold px-8 py-6 shadow-xl shadow-[#1C1917]/20 btn-lift gap-2"
             >
-              <Utensils className="w-4 h-4 text-amber-300" />
-              <span>Mulai Doa-Makan Sekarang</span>
+              <BookOpen className="w-4 h-4 text-amber-300" />
+              <span>Buka Alkitab (8 Terjemahan)</span>
             </Button>
 
             <Button
               variant="outline"
               size="lg"
-              onClick={onOpenBible}
+              onClick={onOpenPresenter}
               className="w-full sm:w-auto rounded-full border-[#1C1917]/20 text-[#1C1917] hover:bg-[#1C1917]/5 bg-white/70 text-sm font-bold px-7 py-6 btn-lift gap-2"
             >
-              <BookOpen className="w-4 h-4 text-[#3B4B34]" />
-              <span>Buka Alkitab (7 Terjemahan)</span>
+              <Tv className="w-4 h-4 text-[#3B4B34]" />
+              <span>Buka Live Stage Proyektor</span>
             </Button>
           </div>
 
@@ -717,18 +655,18 @@ export default function LandingPage({
               </div>
             </div>
 
-            {/* Pilar 2: Alkitab 7 Terjemahan & Catatan Kaki */}
+            {/* Pilar 2: Alkitab 8 Terjemahan & Catatan Kaki */}
             <div className="rounded-[28px] p-6 sm:p-7 bg-white/80 backdrop-blur-xl border border-amber-500/25 shadow-xl shadow-[#1C1917]/5 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
               <div>
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-4">
                   <BookOpen className="w-3.5 h-3.5" />
-                  <span>7 Terjemahan &amp; Studi</span>
+                  <span>8 Terjemahan &amp; Studi</span>
                 </div>
                 <h3 className="font-serif font-bold text-xl sm:text-2xl text-[#1C1917] leading-snug">
                   Alkitab Lengkap dengan Catatan Kaki
                 </h3>
                 <p className="text-xs sm:text-sm text-[#57534E] mt-2.5 leading-relaxed">
-                  Bandingkan AVP, TB, RCV, KJV, ASV, NET, dan Scofield 1917. Dilengkapi rujukan silang interaktif, garis besar kitab, dan catatan pribadi.
+                  Bandingkan AVP, TB, RCV, 中文恢復本 (Mandarin), KJV, ASV, NET, dan Scofield 1917. Dilengkapi rujukan silang interaktif, garis besar kitab, dan catatan pribadi.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-[#1C1917]/8">
@@ -737,7 +675,7 @@ export default function LandingPage({
                   onClick={onOpenBible}
                   className="w-full rounded-full bg-[#1C1917] hover:bg-[#3B4B34] text-white text-xs font-bold h-10 btn-lift"
                 >
-                  Buka Alkitab (7 Versi)
+                  Buka Alkitab (8 Versi)
                 </Button>
               </div>
             </div>
@@ -794,21 +732,21 @@ export default function LandingPage({
             </div>
             <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-center btn-lift">
               <p className="text-3xl sm:text-4xl font-serif font-bold text-amber-200">
-                <AnimatedCounter target={46} />
+                <AnimatedCounter target={8} />
               </p>
-              <p className="text-[11px] text-[#A8A29E] mt-1 font-medium">Topik Pembinaan Dasar</p>
+              <p className="text-[11px] text-[#A8A29E] mt-1 font-medium">Versi Terjemahan Alkitab</p>
             </div>
             <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-center btn-lift">
               <p className="text-3xl sm:text-4xl font-serif font-bold text-amber-200">
-                <AnimatedCounter target={30} />
+                <AnimatedCounter target={1158} />
               </p>
-              <p className="text-[11px] text-[#A8A29E] mt-1 font-medium">Seri Butir Karakter</p>
+              <p className="text-[11px] text-[#A8A29E] mt-1 font-medium">Kidung &amp; Suplemen</p>
             </div>
             <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-center btn-lift">
               <p className="text-3xl sm:text-4xl font-serif font-bold text-amber-200">
                 <AnimatedCounter target={100} suffix="%" />
               </p>
-              <p className="text-[11px] text-[#A8A29E] mt-1 font-medium">Bebas Akses &amp; Iklan</p>
+              <p className="text-[11px] text-[#A8A29E] mt-1 font-medium">Gratis &amp; Bebas Iklan</p>
             </div>
           </div>
         </div>
@@ -846,7 +784,7 @@ export default function LandingPage({
               </span>
               <h3 className="text-xl font-serif font-bold text-[#1C1917]">Doa-Makan Setiap Ayat</h3>
               <p className="text-xs text-[#57534E] leading-relaxed">
-                Bukalah satu atau dua ayat (misal dari FKKP atau Alkitab). Bacalah dengan doa, perkatakan firman itu berulang-ulang, ucapkan syukur atas setiap janji di dalamnya sampai hatimu hangat dan kenyang.
+                Bukalah satu atau dua ayat dari Alkitab. Bacalah dengan doa, perkatakan firman itu berulang-ulang, ucapkan syukur atas setiap janji di dalamnya sampai hatimu hangat dan kenyang.
               </p>
             </div>
 
@@ -925,16 +863,19 @@ export default function LandingPage({
               className="w-full sm:w-auto rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold px-8 py-6 shadow-xl text-sm btn-lift"
             >
               <BookOpen className="w-4 h-4 mr-2" />
-              Buka Alkitab (7 Terjemahan)
+              Buka Alkitab (8 Terjemahan)
             </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={onOpenPricing}
-              className="w-full sm:w-auto rounded-full border-white/20 text-white hover:bg-white/10 bg-white/5 font-bold px-8 py-6 text-sm btn-lift"
-            >
-              Lihat Paket Langganan &amp; Sinkron Toko
-            </Button>
+            {onOpenPresenter && (
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={onOpenPresenter}
+                className="w-full sm:w-auto rounded-full border-white/20 text-white hover:bg-white/10 bg-white/5 font-bold px-8 py-6 text-sm btn-lift"
+              >
+                <Tv className="w-4 h-4 mr-2" />
+                Buka Live Stage Proyektor
+              </Button>
+            )}
           </div>
         </div>
       </section>
@@ -947,8 +888,11 @@ export default function LandingPage({
             <span>— Digital Ministry &amp; Worship Presenter Suite</span>
           </div>
           <div className="flex items-center gap-6">
-            <button onClick={onOpenBible} className="hover:text-[#1C1917] transition-colors">Alkitab (7 Terjemahan)</button>
-            <button onClick={onEnterLibrary} className="hover:text-[#1C1917] transition-colors">Katalog Buku</button>
+            <button onClick={onOpenBible} className="hover:text-[#1C1917] transition-colors">Alkitab (8 Terjemahan)</button>
+            <button onClick={() => onOpenKidung && onOpenKidung('kidung')} className="hover:text-[#1C1917] transition-colors">Kidung &amp; Suplemen</button>
+            {onOpenPresenter && (
+              <button onClick={onOpenPresenter} className="hover:text-[#1C1917] transition-colors">Live Stage</button>
+            )}
             {isLoggedIn && userRole === 'reader' && (
               <button onClick={onOpenUserDashboard} className="hover:text-[#1C1917] transition-colors font-bold text-[#3B4B34]">Dashboard Saya</button>
             )}
@@ -1037,13 +981,15 @@ export default function LandingPage({
           <span className="text-[10px]">Beranda</span>
         </button>
 
-        <button
-          onClick={onEnterLibrary}
-          className="flex flex-col items-center gap-1 py-1 px-2.5 rounded-xl text-[#78716C] hover:text-[#1C1917] transition"
-        >
-          <BookOpen className="w-5 h-5" />
-          <span className="text-[10px]">Katalog</span>
-        </button>
+        {onOpenPresenter && (
+          <button
+            onClick={onOpenPresenter}
+            className="flex flex-col items-center gap-1 py-1 px-2.5 rounded-xl text-[#78716C] hover:text-[#1C1917] transition"
+          >
+            <Tv className="w-5 h-5 text-[#3B4B34]" />
+            <span className="text-[10px]">Live Stage</span>
+          </button>
+        )}
 
         <button
           onClick={() => onOpenKidung && onOpenKidung('kidung')}

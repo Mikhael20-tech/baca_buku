@@ -277,14 +277,6 @@ export default function UserDashboard({
               <Settings className="w-3.5 h-3.5" />
               Pengaturan Profil
             </Button>
-
-            <Button
-              onClick={onOpenPricing}
-              className="rounded-full text-xs font-bold bg-amber-400 hover:bg-amber-500 text-slate-950 px-5 shadow-lg btn-lift gap-1.5"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Kelola Paket
-            </Button>
           </div>
         </div>
 
@@ -393,107 +385,12 @@ export default function UserDashboard({
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <Button
                   size="sm"
-                  onClick={() => {
-                    const fkkpBook = books.find(b => b.title?.toLowerCase().includes('fkkp')) || {
-                      id: '4e109d2d-08d5-4d3e-8c12-5a79a9f3e472',
-                      title: `FKKP Kaum Beriman (${fkkpDay.badge})`,
-                      author: 'Living Stream Ministry / Yasperin',
-                      file_path: 'epubs/1792029937814-693nqm.epub',
-                      cover_url: '/covers/fkkp-kaum-beriman.png',
-                      cover_icon: '🌅'
-                    };
-                    onOpenBook({
-                      ...fkkpBook,
-                      initialLocation: fkkpDay.initialLocation
-                    });
-                  }}
+                  onClick={onOpenBible}
                   className="rounded-full text-xs font-bold bg-[#3B4B34] hover:bg-[#20251A] text-white btn-lift"
                 >
-                  <Play className="w-3.5 h-3.5 mr-1.5 fill-current" />
-                  Mulai Doa-Makan {fkkpDay.badge}
+                  <BookOpen className="w-3.5 h-3.5 mr-1.5" />
+                  Buka Alkitab (8 Terjemahan)
                 </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={onOpenBible}
-                  className="rounded-full text-xs font-bold border-[#1C1917]/20 text-[#1C1917] hover:bg-[#1C1917]/5"
-                >
-                  <BookOpen className="w-3.5 h-3.5 mr-1 text-[#3B4B34]" />
-                  Buka Alkitab Pemulihan
-                </Button>
-              </div>
-            </div>
-
-            {/* Rak Bacaan Cepat */}
-            <div className="rounded-[28px] p-6 bg-white border border-[#1C1917]/10 shadow-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-serif font-bold text-base text-[#1C1917] flex items-center gap-2">
-                  <BookMarked className="w-4 h-4 text-[#3B4B34]" />
-                  Lanjutkan Pembacaan Anda
-                </h3>
-                <button 
-                  onClick={onEnterLibrary}
-                  className="text-xs font-bold text-[#8E9C75] hover:text-[#3B4B34] flex items-center gap-1"
-                >
-                  Lihat Semua Katalog <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div 
-                  onClick={() => onOpenBook({
-                    id: 'buku-karakter-wl',
-                    title: 'Buku Karakter: 30 Butir',
-                    author: 'Witness Lee',
-                    has_series: true
-                  })}
-                  className="p-4 rounded-2xl bg-[#F7F4ED] hover:bg-[#EAE3D5] border border-[#1C1917]/8 transition cursor-pointer flex items-center gap-3.5 group btn-lift"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg shadow-sm">
-                    💎
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <h4 className="font-serif font-bold text-xs text-[#1C1917] group-hover:text-[#3B4B34]">
-                        30 Butir Karakter
-                      </h4>
-                      {(plan?.tier || 'standart') === 'standart' && (
-                        <span className="text-[9px] font-bold text-amber-700 bg-amber-100/80 px-1.5 py-0.2 rounded-full inline-flex items-center gap-0.5">
-                          <Lock className="w-2.5 h-2.5" /> Premium
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[10px] text-[#78716C]">Seri 1 s/d 30 • Witness Lee</p>
-                  </div>
-                </div>
-
-                <div 
-                  onClick={() => onOpenBook({
-                    id: 'pembinaan-dasar-wn',
-                    title: 'Pembinaan Dasar: 46 Pelajaran',
-                    author: 'Watchman Nee',
-                    has_series: true
-                  })}
-                  className="p-4 rounded-2xl bg-[#F7F4ED] hover:bg-[#EAE3D5] border border-[#1C1917]/8 transition cursor-pointer flex items-center gap-3.5 group btn-lift"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-lg shadow-sm">
-                    🌱
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <h4 className="font-serif font-bold text-xs text-[#1C1917] group-hover:text-[#3B4B34]">
-                        Pembinaan Dasar
-                      </h4>
-                      {(plan?.tier || 'standart') === 'standart' && (
-                        <span className="text-[9px] font-bold text-amber-700 bg-amber-100/80 px-1.5 py-0.2 rounded-full inline-flex items-center gap-0.5">
-                          <Lock className="w-2.5 h-2.5" /> Premium
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[10px] text-[#78716C]">46 Pokok Pelajaran • Watchman Nee</p>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
@@ -1091,25 +988,6 @@ export default function UserDashboard({
                   className="rounded-xl text-xs bg-[#FBF9F5]"
                 />
               </div>
-            </div>
-
-            {/* Info Langganan Aktif */}
-            <div className="p-4 rounded-2xl bg-[#F7F4ED] border border-[#1C1917]/10 flex items-center justify-between">
-              <div>
-                <p className="font-bold text-xs text-[#1C1917]">Status Paket Langganan Saat Ini</p>
-                <p className="text-[11px] text-[#78716C]">
-                  Tier: <strong className="uppercase text-[#3B4B34]">{plan?.tier || 'PREMIUM'}</strong> • Berlaku hingga {plan?.expiresAt || '31 Des 2027'}
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={onOpenPricing}
-                className="text-xs rounded-full border-[#3B4B34]/30 text-[#3B4B34] font-bold"
-              >
-                Ganti Paket
-              </Button>
             </div>
 
             <div className="pt-2 flex items-center justify-end gap-3">

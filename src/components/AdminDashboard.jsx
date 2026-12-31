@@ -53,10 +53,10 @@ export default function AdminDashboard({
   onTogglePinEnjoyment,
   aiSummary,
   onUpdateAiSummary,
-  initialTab = 'books',
+  initialTab = 'users',
   showToast
 }) {
-  const [activeTab, setActiveTab] = useState(initialTab); // 'books' | 'users' | 'community' | 'ai'
+  const [activeTab, setActiveTab] = useState(initialTab === 'books' ? 'users' : initialTab); // 'users' | 'community' | 'ai'
   
   // Modal Konfirmasi Hapus Kustom (Admin)
   const [deleteModal, setDeleteModal] = useState({
@@ -432,41 +432,23 @@ export default function AdminDashboard({
                 setActiveTab('users');
                 handleOpenCreateUser();
               }}
-              variant="outline"
-              className="flex-1 sm:flex-initial rounded-full text-xs font-bold border-stone-700 text-stone-200 hover:bg-stone-800 bg-stone-800/50 btn-lift h-10 px-4"
-            >
-              <Plus className="w-3.5 h-3.5 mr-1 text-emerald-400" />
-              <span>Tambah User Baru</span>
-            </Button>
-
-            <Button
-              onClick={onOpenUpload}
               className="flex-1 sm:flex-initial rounded-full text-xs font-bold bg-[#3B4B34] hover:bg-[#20251A] text-white px-5 shadow-lg btn-lift h-10"
             >
-              <UploadCloud className="w-3.5 h-3.5 mr-1.5 text-amber-300" />
-              <span>Unggah Buku EPUB</span>
+              <Plus className="w-3.5 h-3.5 mr-1 text-amber-300" />
+              <span>Tambah User Baru</span>
             </Button>
           </div>
         </div>
 
         {/* Admin Quick Stat Cards */}
-        <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-stone-800 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 text-xs">
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-stone-800/60 border border-stone-700/60 space-y-1">
-            <div className="flex items-center justify-between text-stone-400">
-              <span className="text-[11px] truncate">Total Koleksi Buku</span>
-              <BookOpen className="w-4 h-4 text-amber-400 shrink-0" />
-            </div>
-            <p className="text-xl sm:text-2xl font-serif font-bold text-white">{books.length} Buku</p>
-            <p className="text-[10px] text-emerald-400 font-semibold truncate">Tersimpan Cloud &amp; Lokal</p>
-          </div>
-
+        <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-stone-800 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-xs">
           <div className="p-3.5 sm:p-4 rounded-2xl bg-stone-800/60 border border-stone-700/60 space-y-1">
             <div className="flex items-center justify-between text-stone-400">
               <span className="text-[11px] truncate">Pengguna Terdaftar</span>
               <Users className="w-4 h-4 text-emerald-400 shrink-0" />
             </div>
             <p className="text-xl sm:text-2xl font-serif font-bold text-white">{users.length} User</p>
-            <p className="text-[10px] text-stone-300 truncate">Standart, Premium, Ultimate</p>
+            <p className="text-[10px] text-stone-300 truncate">Akun Pembaca Aktif</p>
           </div>
 
           <div className="p-3.5 sm:p-4 rounded-2xl bg-stone-800/60 border border-stone-700/60 space-y-1">
@@ -491,19 +473,6 @@ export default function AdminDashboard({
 
       {/* Admin Nav Tabs */}
       <div className="flex items-center gap-2 border-b border-[#1C1917]/10 pb-3 overflow-x-auto scrollbar-none touch-pan-x -webkit-overflow-scrolling-touch">
-        <button
-          type="button"
-          onClick={() => setActiveTab('books')}
-          className={`px-4 py-2.5 rounded-full text-xs font-bold transition-all whitespace-nowrap shrink-0 flex items-center gap-2 ${
-            activeTab === 'books'
-              ? 'bg-[#1C1917] text-white shadow-sm'
-              : 'text-[#78716C] hover:text-[#1C1917] hover:bg-stone-200/50'
-          }`}
-        >
-          <BookOpen className="w-3.5 h-3.5" />
-          <span>Katalog Buku ({books.length})</span>
-        </button>
-
         <button
           type="button"
           onClick={() => setActiveTab('users')}
