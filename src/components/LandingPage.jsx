@@ -239,18 +239,16 @@ export default function LandingPage({
           {/* Action Buttons: Clean & Perfectly Distributed across Viewports */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Quick Scripture Search Button (Desktop xl: 1280px+) */}
-            {isLoggedIn && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={onOpenQuickScripture}
-                className="hidden xl:inline-flex rounded-full text-xs font-bold border-amber-600/30 text-amber-900 hover:bg-amber-100/50 bg-amber-50/70 h-9 px-3.5 shadow-xs btn-lift whitespace-nowrap"
-                title="Cari Cepat Ayat Alkitab & Catatan Kaki"
-              >
-                <Search className="w-3.5 h-3.5 mr-1 text-amber-700" />
-                <span>Cari Ayat</span>
-              </Button>
-            )}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onOpenQuickScripture}
+              className="hidden xl:inline-flex rounded-full text-xs font-bold border-amber-600/30 text-amber-900 hover:bg-amber-100/50 bg-amber-50/70 h-9 px-3.5 shadow-xs btn-lift whitespace-nowrap"
+              title="Cari Cepat Ayat Alkitab & Catatan Kaki"
+            >
+              <Search className="w-3.5 h-3.5 mr-1 text-amber-700" />
+              <span>Cari Ayat</span>
+            </Button>
 
             {/* Read Bible Button (Tablet & Desktop: sm+) */}
             <Button
@@ -490,29 +488,16 @@ export default function LandingPage({
                 </button>
               )}
 
-              {isLoggedIn ? (
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    if (onOpenQuickScripture) onOpenQuickScripture();
-                  }}
-                  className="flex items-center gap-2.5 p-3 rounded-2xl bg-stone-100 border border-stone-300 text-stone-800 shadow-xs active:scale-95 transition"
-                >
-                  <Search className="w-4 h-4 text-stone-700" />
-                  <span>Cari Cepat Ayat</span>
-                </button>
-              ) : (
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    onOpenLogin();
-                  }}
-                  className="flex items-center gap-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-600/20 text-emerald-900 shadow-xs active:scale-95 transition"
-                >
-                  <LogIn className="w-4 h-4 text-emerald-700" />
-                  <span>Masuk Akun</span>
-                </button>
-              )}
+              <button
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  if (onOpenQuickScripture) onOpenQuickScripture();
+                }}
+                className="flex items-center gap-2.5 p-3 rounded-2xl bg-stone-100 border border-stone-300 text-stone-800 shadow-xs active:scale-95 transition"
+              >
+                <Search className="w-4 h-4 text-stone-700" />
+                <span>Cari Cepat Ayat</span>
+              </button>
             </div>
 
             {/* In-Page Anchor Links */}

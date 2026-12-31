@@ -1,14 +1,13 @@
+/// <reference types="vite/client" />
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
 import * as pdfjsLib from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { SlideItem } from '../types/stage';
 import { chunkTextToSlides } from './chunkLyrics';
 
 // Konfigurasi worker PDF.js untuk Vite
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-  'pdfjs-dist/build/pdf.worker.min.mjs',
-  import.meta.url
-).toString();
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 /**
  * Resize/kompres gambar ke DataURL (max 1600px) agar ringan disinkronkan ke layar LiveOutput.

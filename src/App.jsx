@@ -19,17 +19,12 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { supabase, isSupabaseConfigured, isValidUUID } from './lib/supabase';
 import { deleteBookFromIndexedDB } from './lib/bookStorage';
+import { isBookLocked } from './lib/accessControl';
 import ErrorBoundary from './components/ErrorBoundary';
-import AdminUploadModal from './components/AdminUploadModal';
 import AuthModal from './components/AuthModal';
 import LandingPage from './components/LandingPage';
-import KarakterSeriesModal from './components/KarakterSeriesModal';
-import PembinaanTopicsModal from './components/PembinaanTopicsModal';
 import BibleSelectorModal from './components/BibleSelectorModal';
-import SubscriptionModal from './components/SubscriptionModal';
 import QuickScriptureModal from './components/QuickScriptureModal';
-import LockedBookModal from './components/LockedBookModal';
-import { isBookLocked } from './lib/accessControl';
 import { 
   getStoredEnjoyments, 
   saveStoredEnjoyments, 
@@ -57,7 +52,6 @@ function lazyWithRetry(componentImport, componentName = '') {
   });
 }
 
-const CloudEpubReader = lazyWithRetry(() => import('./components/CloudEpubReader'), 'CloudEpubReader');
 const BibleReaderView = lazyWithRetry(() => import('./components/BibleReaderView'), 'BibleReaderView');
 const KidungReaderView = lazyWithRetry(() => import('./components/KidungReaderView'), 'KidungReaderView');
 const UserDashboard = lazyWithRetry(() => import('./components/UserDashboard'), 'UserDashboard');
@@ -1158,31 +1152,9 @@ export default function App() {
   }, [books, searchQuery, selectedCategory]);
 
   // ----------------------------------------------------
-  // Jika sedang membaca buku -> Tampilkan Full Reader View
-  // ----------------------------------------------------
-  if (currentBook) {
-    return (
-      <div className="fixed inset-0 z-50 bg-white">
-        <ErrorBoundary>
-          <React.Suspense fallback={<ViewLoadingFallback text="Memuat Pembaca Buku..." />}>
-            <CloudEpubReader 
-              book={currentBook} 
-              userId={user.id} 
-              userPlan={userPlan}
-              userRole={userRole}
-              onOpenPricing={() => setIsSubscriptionModalOpen(true)}
-              onBack={() => setCurrentBook(null)} 
-            />
-          </React.Suspense>
-        </ErrorBoundary>
-      </div>
-    );
-  }
-
-  // ----------------------------------------------------
   // Jika sedang membaca Alkitab (66 Kitab Lengkap)
   // ----------------------------------------------------
-  if (!currentBook && viewMode === 'bible') {
+  if (viewMode === 'bible') {
     return (
       <div className="fixed inset-0 z-50 bg-white">
         <ErrorBoundary>
@@ -1263,29 +1235,15 @@ export default function App() {
         )}
 
         <LandingPage
-          onEnterLibrary={() => setViewMode('library')}
-          onOpenBible={() => {
-            if (!isLoggedIn) {
-              openAuthModal('reader');
-              showToast('Silakan masuk ke akun terlebih dahulu untuk membaca Alkitab.');
-            } else {
-              setViewMode('bible');
-            }
-          }}
+          onEnterLibrary={() => setViewMode('bible')}
+          onOpenBible={() => setViewMode('bible')}
           onOpenKidung={(targetTab = 'kidung', targetSongId = null) => {
             setKidungInitialTab(targetTab);
             setKidungInitialSongId(targetSongId);
             setViewMode('kidung');
           }}
           onOpenPresenter={() => setViewMode('presenter')}
-          onOpenQuickScripture={() => {
-            if (!isLoggedIn) {
-              openAuthModal('reader');
-              showToast('Silakan masuk akun terlebih dahulu untuk mencari ayat.');
-            } else {
-              setIsQuickScriptureOpen(true);
-            }
-          }}
+          onOpenQuickScripture={() => setIsQuickScriptureOpen(true)}
           onOpenLogin={(targetRole = 'reader') => openAuthModal(targetRole)}
           isLoggedIn={isLoggedIn}
           user={user}
@@ -1301,15 +1259,15 @@ export default function App() {
               setViewMode('user-dashboard');
             }
           }}
-          onOpenAdminDashboard={() => {
+          onOpenAdminDashboard={(tab) => {
             if (!isLoggedIn || userRole !== 'admin') {
               openAuthModal('admin');
               showToast('Silakan masuk dengan akun Admin (user admin123 pass 123456).');
             } else {
+              if (tab && typeof tab === 'string') setAdminDashboardTab(tab);
               setViewMode('admin-dashboard');
             }
           }}
-          onOpenPricing={() => setIsSubscriptionModalOpen(true)}
           enjoyments={enjoyments}
           onAddEnjoyment={handleAddEnjoyment}
           books={books}
@@ -1321,39 +1279,6 @@ export default function App() {
           onClose={() => setIsAuthModalOpen(false)}
           onAuthSuccess={handleAuthSuccess}
           initialRole={authModalRole}
-        />
-
-        <SubscriptionModal
-          isOpen={isSubscriptionModalOpen}
-          onClose={() => setIsSubscriptionModalOpen(false)}
-          currentPlan={userPlan}
-          onPlanUpdated={handlePlanUpdated}
-        />
-
-        <LockedBookModal
-          isOpen={!!lockedBookNotice}
-          onClose={() => setLockedBookNotice(null)}
-          book={lockedBookNotice}
-          userPlan={userPlan}
-          onOpenPricing={() => setIsSubscriptionModalOpen(true)}
-        />
-
-        <KarakterSeriesModal
-          isOpen={isKarakterSeriesModalOpen}
-          onClose={() => setIsKarakterSeriesModalOpen(false)}
-          onSelectSeries={handleSelectKarakterSeries}
-          userPlan={userPlan}
-          userRole={userRole}
-          onOpenPricing={() => setIsSubscriptionModalOpen(true)}
-        />
-
-        <PembinaanTopicsModal
-          isOpen={isPembinaanModalOpen}
-          onClose={() => setIsPembinaanModalOpen(false)}
-          onSelectTopic={handleSelectPembinaanTopic}
-          userPlan={userPlan}
-          userRole={userRole}
-          onOpenPricing={() => setIsSubscriptionModalOpen(true)}
         />
 
         <BibleSelectorModal
@@ -1429,14 +1354,7 @@ export default function App() {
             </button>
 
             <button
-              onClick={() => {
-                if (!isLoggedIn) {
-                  setIsAuthModalOpen(true);
-                  showToast('Silakan masuk akun terlebih dahulu untuk membaca Alkitab.');
-                } else {
-                  setViewMode('bible');
-                }
-              }}
+              onClick={() => setViewMode('bible')}
               className={`px-2.5 lg:px-3 py-1.5 rounded-full font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
                 viewMode === 'bible'
                   ? 'bg-[#3B4B34] text-white shadow-xs'
@@ -1509,34 +1427,25 @@ export default function App() {
 
           {/* Actions: Clean & Compact */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Quick Scripture Search Button (Only shown when logged in, desktop/tablet) */}
-            {isLoggedIn && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setIsQuickScriptureOpen(true)}
-                className="hidden md:inline-flex rounded-full text-xs font-bold border-amber-600/30 text-amber-900 hover:bg-amber-100/50 bg-amber-50/70 h-9 px-2.5 xl:px-3.5 shadow-xs btn-lift whitespace-nowrap"
-                title="Cari Cepat Ayat Alkitab & Catatan Kaki"
-              >
-                <Search className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                <span className="hidden xl:inline ml-1">Cari Ayat</span>
-              </Button>
-            )}
+            {/* Quick Scripture Search Button */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsQuickScriptureOpen(true)}
+              className="hidden md:inline-flex rounded-full text-xs font-bold border-amber-600/30 text-amber-900 hover:bg-amber-100/50 bg-amber-50/70 h-9 px-2.5 xl:px-3.5 shadow-xs btn-lift whitespace-nowrap"
+              title="Cari Cepat Ayat Alkitab & Catatan Kaki"
+            >
+              <Search className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+              <span className="hidden xl:inline ml-1">Cari Ayat</span>
+            </Button>
 
             {/* Switch to Bible Section */}
             <Button
               variant="outline"
               size="sm"
-              onClick={() => {
-                if (!isLoggedIn) {
-                  setIsAuthModalOpen(true);
-                  showToast('Silakan masuk akun terlebih dahulu untuk membaca Alkitab.');
-                } else {
-                  setViewMode('bible');
-                }
-              }}
+              onClick={() => setViewMode('bible')}
               className="hidden sm:inline-flex rounded-full text-xs font-bold border-[#3B4B34]/30 text-[#3B4B34] hover:bg-[#3B4B34]/10 bg-white/70 h-9 px-2.5 lg:px-3.5 shadow-xs btn-lift whitespace-nowrap"
-              title="Buka 66 Kitab Alkitab Versi Pemulihan"
+              title="Buka Alkitab (8 Terjemahan)"
             >
               <BookOpen className="w-3.5 h-3.5 text-[#3B4B34] shrink-0" />
               <span className="hidden md:inline ml-1">Alkitab</span>
@@ -1766,12 +1675,7 @@ export default function App() {
 
               <button
                 onClick={() => {
-                  if (!isLoggedIn) {
-                    setIsAuthModalOpen(true);
-                    showToast('Silakan masuk akun terlebih dahulu untuk membaca Alkitab.');
-                  } else {
-                    setViewMode('bible');
-                  }
+                  setViewMode('bible');
                   setIsMobileMenuOpen(false);
                 }}
                 className={`flex items-center gap-2.5 p-3 rounded-2xl transition active:scale-95 ${
@@ -1779,7 +1683,7 @@ export default function App() {
                 }`}
               >
                 <BookMarked className="w-4 h-4 text-[#3B4B34]" />
-                <span>Alkitab Pemulihan</span>
+                <span>Alkitab (8 Versi)</span>
               </button>
             </div>
 
@@ -1886,208 +1790,6 @@ export default function App() {
           </ErrorBoundary>
         )}
 
-        {/* RENDER VIEW 3: KATALOG BUKU (LIBRARY) */}
-        {viewMode === 'library' && (
-          <>
-            {/* Hero Section Banner */}
-            <div className="relative overflow-hidden rounded-[32px] p-8 sm:p-10 shadow-2xl text-[#F4EFE6] border border-white/10" style={{ background: 'linear-gradient(135deg, #1C2317 0%, #293322 55%, #151A11 100%)' }}>
-              <div className="relative z-10 max-w-2xl space-y-4">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#8E9C75]/25 border border-[#8E9C75]/40 text-[#8E9C75] text-[11px] font-bold tracking-wider uppercase">
-                  <Utensils className="w-3.5 h-3.5 text-amber-300" />
-                  <span>Meja Perjamuan Firman Rohani</span>
-                </div>
-                <h1 className="text-3xl sm:text-5xl font-serif font-normal leading-tight">
-                  Katalog Santapan Hayat & <br />
-                  <span className="italic font-light text-amber-200">Pelajaran Kaum Beriman.</span>
-                </h1>
-                <p className="text-xs sm:text-sm text-[#A8A29E] leading-relaxed">
-                  Nikmati santapan firman harian dari FKKP, khazanah Alkitab Versi Pemulihan, 46 pokok pembinaan dasar, dan 30 seri pembentukan karakter rohani.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <Badge variant="outline" className="bg-white/5 border-white/20 text-[#D6D3D1] text-xs py-1 px-3 rounded-full">
-                    <BookmarkCheck className="w-3.5 h-3.5 mr-1.5 text-amber-300" />
-                    <span>{books.length} Buku Santapan Siap Dibaca</span>
-                  </Badge>
-                  <Badge variant="outline" className="bg-white/5 border-white/20 text-[#D6D3D1] text-xs py-1 px-3 rounded-full">
-                    <Sparkles className="w-3.5 h-3.5 mr-1.5 text-amber-300" />
-                    <span>Cloud Streaming &amp; Mode Doa-Makan</span>
-                  </Badge>
-                </div>
-              </div>
-            </div>
-
-            {/* Filter & Search Bar */}
-            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-              
-              {/* Category Tabs */}
-              <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-none">
-                {categories.map(cat => (
-                  <Button
-                    key={cat}
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 btn-lift ${
-                      selectedCategory === cat
-                        ? 'bg-[#3B4B34] text-[#F4EFE6] border-[#3B4B34] shadow-sm'
-                        : 'bg-white/80 text-[#57534E] hover:bg-[#1C1917]/5 border-[#1C1917]/10'
-                    }`}
-                  >
-                    {cat}
-                  </Button>
-                ))}
-              </div>
-
-              {/* Search Box */}
-              <div className="relative min-w-[280px]">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78716C] z-10" />
-                <Input
-                  type="text"
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Cari judul buku atau penulis..."
-                  className="pl-10 pr-9 bg-white rounded-full text-xs h-10 border-[#1C1917]/15 focus:border-[#3B4B34] shadow-xs text-[#1C1917]"
-                />
-                {searchQuery && (
-                  <Button 
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-[#78716C] hover:text-[#1C1917]"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            {/* Catalog Grid */}
-            {isLoadingBooks ? (
-              <div className="py-20 text-center space-y-3">
-                <div className="w-10 h-10 border-4 border-[#3B4B34] border-t-transparent rounded-full animate-spin mx-auto" />
-                <p className="text-xs text-[#78716C] font-semibold">Menyiapkan hidangan buku santapan...</p>
-              </div>
-            ) : filteredBooks.length === 0 ? (
-              <Card className="rounded-[32px] p-12 text-center bg-white/70 border border-[#1C1917]/10 space-y-4">
-                <div className="w-14 h-14 rounded-2xl bg-[#EAE3D5] text-[#3B4B34] flex items-center justify-center mx-auto text-2xl">
-                  📖
-                </div>
-                <h3 className="font-serif font-bold text-lg text-[#1C1917]">
-                  {books.length === 0 ? 'Belum Ada Buku di Perpustakaan' : 'Tidak Ada Buku yang Cocok'}
-                </h3>
-                <p className="text-xs text-[#78716C] max-w-sm mx-auto">
-                  {books.length === 0 
-                    ? 'Koleksi buku santapan rohani akan tampil di sini setelah diunggah oleh Admin.' 
-                    : 'Cobalah mengganti kata kunci pencarian atau memilih kategori yang berbeda.'}
-                </p>
-              </Card>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {filteredBooks.map(book => (
-                  <Card
-                    key={book.id}
-                    onClick={() => handleOpenBook(book)}
-                    className="group relative rounded-[28px] p-5 bg-[#F7F4ED] border border-[#1C1917]/10 hover:border-[#8E9C75] hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden btn-lift"
-                  >
-                    <div>
-                      <div className="relative aspect-[3/4] rounded-2xl overflow-hidden mb-4 shadow-md group-hover:shadow-lg transition flex items-center justify-center bg-stone-100">
-                        {(() => {
-                          const effectiveCover = (book.cover_url && !book.cover_url.startsWith('blob:'))
-                            ? book.cover_url
-                            : (book.title?.toLowerCase().includes('fkkp') ? '/covers/fkkp-kaum-beriman.png' : null);
-
-                          return effectiveCover ? (
-                            <img 
-                              src={effectiveCover} 
-                              alt={book.title} 
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" 
-                              onError={(e) => {
-                                e.currentTarget.style.display = 'none';
-                              }}
-                            />
-                          ) : (
-                            <div className={`w-full h-full flex flex-col items-center justify-center text-center text-white space-y-3 p-4 bg-gradient-to-tr ${
-                              book.cover_gradient || 'from-[#1C2317] via-[#293322] to-[#3B4B34]'
-                            }`}>
-                              <span className="text-4xl filter drop-shadow">{book.cover_icon || '📖'}</span>
-                              <h4 className="font-bold text-sm leading-tight line-clamp-3 text-white font-serif">
-                                {book.title}
-                              </h4>
-                              <p className="text-[11px] text-amber-200 font-medium tracking-wide">
-                                {book.author}
-                              </p>
-                            </div>
-                          );
-                        })()}
-
-                        <Badge variant="secondary" className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-[10px] font-semibold border-white/20 rounded-full">
-                          {book.category || 'Umum'}
-                        </Badge>
-
-                        {isBookLocked(book, userPlan, userRole) && (
-                          <Badge className="absolute top-3 right-3 bg-amber-500 text-stone-950 font-bold text-[10px] border border-amber-400/40 rounded-full flex items-center gap-1 shadow-sm">
-                            <Lock className="w-2.5 h-2.5" /> Premium
-                          </Badge>
-                        )}
-
-                        <div className="absolute inset-0 bg-[#1C1917]/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <div className="w-12 h-12 rounded-full bg-[#3B4B34] text-white flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition duration-200">
-                            {isBookLocked(book, userPlan, userRole) ? (
-                              <Lock className="w-5 h-5 text-amber-300" />
-                            ) : (
-                              <Play className="w-5 h-5 ml-0.5 fill-current" />
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      <h3 className="font-serif font-bold text-[#1C1917] text-base line-clamp-1 group-hover:text-[#3B4B34] transition">
-                        {book.title}
-                      </h3>
-                      <p className="text-xs text-[#78716C] mt-1 line-clamp-1 font-semibold">
-                        Oleh {book.author}
-                      </p>
-                      {book.description && (
-                        <p className="text-[11px] text-[#57534E] mt-2 line-clamp-2 leading-relaxed">
-                          {book.description}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="mt-5 pt-3 border-t border-[#1C1917]/8 flex items-center justify-between text-xs">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedDetailBook(book);
-                        }}
-                        className="h-8 w-8 text-[#78716C] hover:text-[#1C1917] rounded-full"
-                        title="Informasi Buku"
-                      >
-                        <Info className="w-4 h-4" />
-                      </Button>
-
-                      <div className="flex items-center gap-1.5">
-                        {isBookLocked(book, userPlan, userRole) ? (
-                          <span className="inline-flex items-center gap-1 font-bold text-xs text-amber-800">
-                            <Lock className="w-3.5 h-3.5 text-amber-600" /> Khusus Premium
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 font-bold text-xs text-[#3B4B34] group-hover:text-[#20251A] transition">
-                            Baca <ArrowRight className="w-3.5 h-3.5" />
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </>
-        )}
-
       </main>
 
       {/* Footer */}
@@ -2101,17 +1803,7 @@ export default function App() {
             <button onClick={() => setViewMode('landing')} className="hover:text-[#1C1917] transition-colors">Beranda</button>
             <button onClick={() => setViewMode('kidung')} className="hover:text-[#1C1917] transition-colors">Kidung &amp; Suplemen</button>
             <button onClick={() => setViewMode('presenter')} className="hover:text-[#1C1917] transition-colors">Live Stage</button>
-            <button 
-              onClick={() => {
-                if (!isLoggedIn) {
-                  setIsAuthModalOpen(true);
-                  showToast('Silakan masuk atau buat akun baru terlebih dahulu untuk membaca Alkitab.');
-                } else {
-                  setViewMode('bible');
-                }
-              }} 
-              className="hover:text-[#1C1917] transition-colors"
-            >
+            <button onClick={() => setViewMode('bible')} className="hover:text-[#1C1917] transition-colors">
               Alkitab (8 Terjemahan)
             </button>
             {isLoggedIn && userRole === 'reader' && (
@@ -2127,113 +1819,12 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Admin Upload Modal */}
-      <AdminUploadModal
-        isOpen={isUploadModalOpen}
-        onClose={() => setIsUploadModalOpen(false)}
-        onOpenAuthModal={() => openAuthModal('admin')}
-        onUploadSuccess={(newBook) => {
-          setBooks(prev => [newBook, ...prev]);
-          showToast(`Buku "${newBook.title}" berhasil ditambahkan ke katalog!`);
-        }}
-      />
-
       {/* Supabase / Local Auth Modal */}
       <AuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
         onAuthSuccess={handleAuthSuccess}
         initialRole={authModalRole}
-      />
-
-      {/* Subscription Pricing Modal */}
-      <SubscriptionModal
-        isOpen={isSubscriptionModalOpen}
-        onClose={() => setIsSubscriptionModalOpen(false)}
-        currentPlan={userPlan}
-        onPlanUpdated={handlePlanUpdated}
-      />
-
-      {/* Book Detail Modal */}
-      <Dialog open={!!selectedDetailBook} onOpenChange={(open) => !open && setSelectedDetailBook(null)}>
-        {selectedDetailBook && (
-          <DialogContent className="max-w-md rounded-[32px] p-7 bg-[#F7F4ED] border border-[#1C1917]/15 text-[#1C1917]">
-            <DialogHeader className="space-y-2 text-left">
-              <div>
-                <Badge variant="outline" className="text-[10px] uppercase font-bold tracking-wider text-[#3B4B34] bg-[#8E9C75]/20 border-[#8E9C75]/40 rounded-full">
-                  {selectedDetailBook.category || 'Umum'}
-                </Badge>
-              </div>
-              <DialogTitle className="text-xl font-serif font-bold text-[#1C1917]">
-                {selectedDetailBook.title}
-              </DialogTitle>
-              <DialogDescription className="text-xs text-[#78716C]">
-                Penulis: {selectedDetailBook.author}
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="p-4 bg-white rounded-2xl text-xs text-[#57534E] leading-relaxed border border-[#1C1917]/8">
-              <p className="font-bold text-[#1C1917] mb-1">Sinopsis / Ringkasan:</p>
-              {selectedDetailBook.description || 'Tidak ada deskripsi tambahan.'}
-            </div>
-
-            <div className="space-y-1 text-[11px] text-[#78716C]">
-              <p>Ditambahkan: {selectedDetailBook.created_at ? new Date(selectedDetailBook.created_at).toLocaleDateString('id-ID') : '-'}</p>
-            </div>
-
-            <DialogFooter className="pt-2 flex items-center justify-end gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setSelectedDetailBook(null)}
-                className="rounded-full text-xs font-bold border-[#1C1917]/20 text-[#1C1917]"
-              >
-                Tutup
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => {
-                  const b = selectedDetailBook;
-                  setSelectedDetailBook(null);
-                  handleOpenBook(b);
-                }}
-                className="rounded-full text-xs font-bold bg-[#3B4B34] hover:bg-[#20251A] text-white btn-lift"
-              >
-                <Play className="w-3.5 h-3.5 mr-1.5 fill-current" />
-                Baca Buku Ini
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        )}
-      </Dialog>
-
-      {/* Modal Pemilih Seri Buku Karakter */}
-      <KarakterSeriesModal
-        isOpen={isKarakterSeriesModalOpen}
-        onClose={() => setIsKarakterSeriesModalOpen(false)}
-        onSelectSeries={handleSelectKarakterSeries}
-        userPlan={userPlan}
-        userRole={userRole}
-        onOpenPricing={() => setIsSubscriptionModalOpen(true)}
-      />
-
-      {/* Modal Pemilih Topik Pembinaan Dasar */}
-      <PembinaanTopicsModal
-        isOpen={isPembinaanModalOpen}
-        onClose={() => setIsPembinaanModalOpen(false)}
-        onSelectTopic={handleSelectPembinaanTopic}
-        userPlan={userPlan}
-        userRole={userRole}
-        onOpenPricing={() => setIsSubscriptionModalOpen(true)}
-      />
-
-      {/* Modal Upgrade / Akses Buku Terkunci */}
-      <LockedBookModal
-        isOpen={!!lockedBookNotice}
-        onClose={() => setLockedBookNotice(null)}
-        book={lockedBookNotice}
-        userPlan={userPlan}
-        onOpenPricing={() => setIsSubscriptionModalOpen(true)}
       />
 
       {/* Modal Pemilih Kitab Alkitab */}
@@ -2287,14 +1878,7 @@ export default function App() {
         </button>
 
         <button
-          onClick={() => {
-            if (!isLoggedIn) {
-              setIsAuthModalOpen(true);
-              showToast('Silakan masuk akun terlebih dahulu untuk membaca Alkitab.');
-            } else {
-              setViewMode('bible');
-            }
-          }}
+          onClick={() => setViewMode('bible')}
           className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-xl transition ${
             viewMode === 'bible' ? 'text-[#3B4B34] font-bold' : 'text-[#78716C] hover:text-[#1C1917]'
           }`}

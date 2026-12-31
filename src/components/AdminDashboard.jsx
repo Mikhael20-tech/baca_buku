@@ -282,10 +282,10 @@ export default function AdminDashboard({
       headline: 'Hapus Akun Pengguna?',
       title: user.full_name || 'Nama Pengguna',
       subtitle: `${user.email} • ${user.distrik_lokal || 'Distrik Belum Diatur'}`,
-      detail: `Paket Langganan: ${(user.plan_tier || 'standart').toUpperCase()} • WhatsApp: ${user.whatsapp || '-'}`,
+      detail: `WhatsApp: ${user.whatsapp || '-'}`,
       icon: null,
       avatar: user.photo_url || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-      badgeText: `User: ${(user.plan_tier || 'standart').toUpperCase()}`,
+      badgeText: 'Akun Pembaca',
       warningText: 'Seluruh akses akun pembaca ini akan dinonaktifkan dan dihapus permanen dari sistem perpustakaan.'
     });
   };
@@ -685,9 +685,9 @@ export default function AdminDashboard({
             </Button>
           </div>
 
-          {/* Search & Filter Bar */}
-          <div className="p-3 bg-white rounded-2xl border border-[#1C1917]/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shadow-xs">
-            <div className="relative w-full sm:w-80">
+          {/* Search Bar */}
+          <div className="p-3 bg-white rounded-2xl border border-[#1C1917]/10 flex items-center justify-between gap-3 shadow-xs">
+            <div className="relative w-full sm:w-96">
               <Search className="w-4 h-4 text-[#78716C] absolute left-3 top-2.5" />
               <Input
                 type="text"
@@ -696,21 +696,6 @@ export default function AdminDashboard({
                 onChange={(e) => setUserSearchQuery(e.target.value)}
                 className="pl-9 h-9 text-xs rounded-xl bg-[#FAF7F2] border-[#1C1917]/10 w-full"
               />
-            </div>
-
-            <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-              <span className="text-[11px] font-bold text-[#78716C] whitespace-nowrap">Filter Paket:</span>
-              <Select value={userTierFilter} onValueChange={setUserTierFilter}>
-                <SelectTrigger className="h-9 min-w-[145px] flex-1 sm:flex-initial rounded-xl bg-[#FAF7F2] border-[#1C1917]/10 text-xs font-semibold">
-                  <SelectValue placeholder="Semua Paket" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Semua Paket</SelectItem>
-                  <SelectItem value="standart">Standart (Gratis)</SelectItem>
-                  <SelectItem value="premium">Premium</SelectItem>
-                  <SelectItem value="ultimate">Ultimate</SelectItem>
-                </SelectContent>
-              </Select>
             </div>
           </div>
 
@@ -741,18 +726,6 @@ export default function AdminDashboard({
                     </div>
 
                     <div className="flex flex-col items-end gap-1 shrink-0">
-                      <Badge 
-                        variant="outline" 
-                        className={`text-[10px] font-bold uppercase ${
-                          u.plan_tier === 'ultimate'
-                            ? 'bg-amber-100 text-amber-900 border-amber-300'
-                            : u.plan_tier === 'premium'
-                              ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                              : 'bg-stone-100 text-stone-800 border-stone-300'
-                        }`}
-                      >
-                        {u.plan_tier ? u.plan_tier.toUpperCase() : 'STANDART'}
-                      </Badge>
                       {u.status === 'active' ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
                           <UserCheck className="w-3 h-3" />
@@ -838,7 +811,6 @@ export default function AdminDashboard({
                     <th className="py-3.5 px-4">Pengguna</th>
                     <th className="py-3.5 px-4">Kontak (WA &amp; Email)</th>
                     <th className="py-3.5 px-4">Distrik - Lokal</th>
-                    <th className="py-3.5 px-4">Paket Langganan</th>
                     <th className="py-3.5 px-4">Status Akun</th>
                     <th className="py-3.5 px-4">Terdaftar</th>
                     <th className="py-3.5 px-4 text-right">Aksi</th>
@@ -847,7 +819,7 @@ export default function AdminDashboard({
                 <tbody className="divide-y divide-[#1C1917]/5 text-[#1C1917]">
                   {filteredUsers.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-[#78716C] text-xs">
+                      <td colSpan={6} className="py-8 text-center text-[#78716C] text-xs">
                         Tidak ada pengguna yang sesuai dengan pencarian.
                       </td>
                     </tr>
@@ -888,21 +860,6 @@ export default function AdminDashboard({
                             <MapPin className="w-3 h-3 text-amber-700" />
                             {u.distrik_lokal || 'Belum diatur'}
                           </span>
-                        </td>
-
-                        <td className="py-3.5 px-4">
-                          <Badge 
-                            variant="outline" 
-                            className={`text-[10px] font-bold uppercase ${
-                              u.plan_tier === 'ultimate'
-                                ? 'bg-amber-100 text-amber-900 border-amber-300'
-                                : u.plan_tier === 'premium'
-                                  ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                                  : 'bg-stone-100 text-stone-800 border-stone-300'
-                            }`}
-                          >
-                            {u.plan_tier ? u.plan_tier.toUpperCase() : 'STANDART'}
-                          </Badge>
                         </td>
 
                         <td className="py-3.5 px-4">
@@ -1425,10 +1382,10 @@ export default function AdminDashboard({
           <DialogHeader className="text-left space-y-1">
             <DialogTitle className="text-lg font-serif font-bold text-[#1C1917] flex items-center gap-2">
               <Users className="w-5 h-5 text-[#3B4B34]" />
-              {editingUserId ? 'Edit Data Pengguna & Langganan' : 'Tambah Akun Pengguna Baru'}
+              {editingUserId ? 'Edit Data Akun Pengguna' : 'Tambah Akun Pengguna Baru'}
             </DialogTitle>
             <DialogDescription className="text-xs text-[#78716C]">
-              {editingUserId ? 'Ubah informasi profil atau paket langganan pengguna ini.' : 'Tambahkan pembaca baru ke sistem perpustakaan.'}
+              {editingUserId ? 'Ubah informasi profil dan status akun pengguna ini.' : 'Tambahkan akun pengguna baru ke sistem.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -1507,33 +1464,17 @@ export default function AdminDashboard({
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-[#1C1917]">Paket Langganan</label>
-                <Select value={userFormTier} onValueChange={setUserFormTier}>
-                  <SelectTrigger className="w-full h-9 rounded-xl bg-white border-[#1C1917]/15 text-xs font-semibold">
-                    <SelectValue placeholder="Pilih Paket" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="standart">Standart (Gratis)</SelectItem>
-                    <SelectItem value="premium">Premium</SelectItem>
-                    <SelectItem value="ultimate">Ultimate</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-[#1C1917]">Status Akun</label>
-                <Select value={userFormStatus} onValueChange={setUserFormStatus}>
-                  <SelectTrigger className="w-full h-9 rounded-xl bg-white border-[#1C1917]/15 text-xs font-semibold">
-                    <SelectValue placeholder="Pilih Status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="active">Aktif</SelectItem>
-                    <SelectItem value="suspended">Ditangguhkan</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-[#1C1917]">Status Akun</label>
+              <Select value={userFormStatus} onValueChange={setUserFormStatus}>
+                <SelectTrigger className="w-full h-9 rounded-xl bg-white border-[#1C1917]/15 text-xs font-semibold">
+                  <SelectValue placeholder="Pilih Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">Aktif</SelectItem>
+                  <SelectItem value="suspended">Ditangguhkan</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="pt-3 flex items-center justify-end gap-2">

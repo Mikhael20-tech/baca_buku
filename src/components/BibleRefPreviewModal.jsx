@@ -23,7 +23,7 @@ export default function BibleRefPreviewModal({
   bibleLang = 'id',
   books = [],
   fontSize = 20,
-  fontFamily = "'Bodoni Moda', 'Plus Jakarta Sans', serif",
+  fontFamily = "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
   onJumpToPassage
 }) {
   const [targetLang, setTargetLang] = useState(bibleLang);
@@ -34,7 +34,6 @@ export default function BibleRefPreviewModal({
 
   const isEn = ['en', 'kjv', 'asv', 'net', 'scofield'].includes(targetLang);
 
-  // Sync targetLang with bibleLang when modal opens
   useEffect(() => {
     if (isOpen) {
       setTargetLang(bibleLang);
@@ -75,7 +74,6 @@ export default function BibleRefPreviewModal({
 
           let res = await fetch(url);
           if (!res.ok) {
-            // Fallback to id if targetLang file fails
             res = await fetch(`/bible/${parsed.bookId}.json`);
           }
           if (!res.ok) throw new Error('Book not found');
@@ -92,6 +90,10 @@ export default function BibleRefPreviewModal({
           v => v.verse >= parsed.verseStart && v.verse <= parsed.verseEnd
         );
 
+        if (targetVerses.length === 0) {
+          throw new Error('Verse not found');
+        }
+
         const targetBook = books.find(b => b.id === parsed.bookId) || { name: bookData.name || parsed.raw, id: parsed.bookId };
 
         setResolvedPassage({
@@ -103,7 +105,12 @@ export default function BibleRefPreviewModal({
           verses: targetVerses
         });
       } catch (err) {
-        setError(isEn ? 'Scripture text could not be loaded.' : 'Ayat rujukan tidak dapat dimuat.');
+        setResolvedPassage(null);
+        setError(
+          isEn
+            ? `Scripture text not found (${parsed.bookId} ${parsed.chapter}:${parsed.verseStart}).`
+            : `Ayat rujukan tidak ditemukan (${parsed.bookId} ${parsed.chapter}:${parsed.verseStart}).`
+        );
       } finally {
         setLoading(false);
       }
@@ -115,18 +122,16 @@ export default function BibleRefPreviewModal({
   if (!isOpen) return null;
 
   return (
-    <div 
+    <div
       className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xl flex items-center justify-center p-3 sm:p-5 animate-modal-backdrop-in"
       onClick={onClose}
     >
-      <div 
+      <div
         className="bg-[#FAF7F2]/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl backdrop-saturate-180 rounded-[32px] max-w-lg sm:max-w-xl w-full p-6 sm:p-7 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.3)] border border-white/80 dark:border-white/15 space-y-4 max-h-[85vh] flex flex-col animate-modal-card-in"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Apple Grabber Bar */}
         <div className="w-10 h-1 rounded-full bg-[#1C1917]/20 dark:bg-white/25 mx-auto -mt-2 mb-1 shrink-0" />
 
-        {/* Minimalist Header */}
         <div className="flex items-start justify-between pb-3 border-b border-black/5 dark:border-white/10 gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -135,15 +140,14 @@ export default function BibleRefPreviewModal({
                 {isEn ? 'Cross Reference' : 'Ayat Rujukan Silang'}
               </span>
             </div>
-            <h3 className="font-serif font-bold text-xl sm:text-2xl text-[#1C1917] dark:text-[#F4EFE6] tracking-tight">
-              {resolvedPassage 
+            <h3 className="font-sans font-bold text-xl sm:text-2xl text-[#1C1917] dark:text-[#F4EFE6] tracking-tight">
+              {resolvedPassage
                 ? `${resolvedPassage.bookName} ${resolvedPassage.chapter}:${resolvedPassage.verseStart}${resolvedPassage.verseEnd !== resolvedPassage.verseStart ? `-${resolvedPassage.verseEnd}` : ''}`
                 : referenceText}
             </h3>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {/* Quick Font Size Controls */}
             <div className="flex items-center border border-white/80 dark:border-white/10 rounded-full px-2 py-0.5 bg-white/60 dark:bg-white/10 backdrop-blur-md shadow-2xs">
               <button
                 type="button"
@@ -166,8 +170,7 @@ export default function BibleRefPreviewModal({
               </button>
             </div>
 
-            {/* Apple Circular Close Button */}
-            <button 
+            <button
               onClick={onClose}
               className="w-8 h-8 rounded-full bg-white/60 dark:bg-white/15 backdrop-blur-md border border-white/80 dark:border-white/10 hover:bg-white/90 dark:hover:bg-white/20 text-[#1C1917]/70 dark:text-white/70 flex items-center justify-center transition active:scale-95 cursor-pointer shadow-2xs"
               title="Tutup"
@@ -177,7 +180,6 @@ export default function BibleRefPreviewModal({
           </div>
         </div>
 
-        {/* Translation Selector Bar (Apple Segmented Style) */}
         <div className="flex flex-wrap items-center gap-1 py-1.5 px-2 bg-white/50 dark:bg-black/30 backdrop-blur-md border border-white/60 dark:border-white/10 rounded-2xl shadow-inner">
           <span className="text-[10px] uppercase font-bold text-[#1C1917]/50 dark:text-zinc-400 px-2 font-sans tracking-wider shrink-0">
             {isEn ? 'Version' : 'Versi'}
@@ -187,18 +189,16 @@ export default function BibleRefPreviewModal({
               key={lang.id}
               type="button"
               onClick={() => setTargetLang(lang.id)}
-              className={`px-3 py-1 rounded-full text-[11px] font-sans font-semibold tracking-wider uppercase transition whitespace-nowrap cursor-pointer ${
-                targetLang === lang.id
-                  ? 'bg-[#3B4B34] text-[#F4EFE6] shadow-xs'
-                  : 'text-[#1C1917]/60 dark:text-white/60 hover:text-[#1C1917] dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/10'
-              }`}
+              className={`px-3 py-1 rounded-full text-[11px] font-sans font-semibold tracking-wider uppercase transition whitespace-nowrap cursor-pointer ${targetLang === lang.id
+                ? 'bg-[#3B4B34] text-[#F4EFE6] shadow-xs'
+                : 'text-[#1C1917]/60 dark:text-white/60 hover:text-[#1C1917] dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/10'
+                }`}
             >
               {lang.label}
             </button>
           ))}
         </div>
 
-        {/* Content Body */}
         <div className="overflow-y-auto no-scrollbar pr-1 flex-1 py-1">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-12 space-y-3">
@@ -214,18 +214,19 @@ export default function BibleRefPreviewModal({
           ) : resolvedPassage ? (
             <div className="space-y-4">
               {resolvedPassage.verses.map((v) => (
-                <div 
-                  key={v.verse} 
+                <div
+                  key={v.verse}
                   className="flex items-start gap-3 p-3 rounded-2xl hover:bg-white/40 dark:hover:bg-white/5 transition"
                 >
                   <span className="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#3B4B34]/10 dark:bg-emerald-500/15 text-[#3B4B34] dark:text-emerald-400 font-sans font-semibold tracking-tight tabular-nums flex items-center justify-center mt-0.5 select-none shadow-2xs text-xs sm:text-sm">
                     {v.verse}
                   </span>
-                  <p 
-                    className="flex-1 text-[#1C1917] dark:text-[#F4EFE6] font-serif leading-relaxed"
-                    style={{ 
-                      fontSize: `${previewFontSize}px`, 
-                      lineHeight: 1.8 
+                  <p
+                    className="flex-1 text-[#1C1917] dark:text-[#F4EFE6] font-sans font-normal leading-relaxed"
+                    style={{
+                      fontFamily,
+                      fontSize: `${previewFontSize}px`,
+                      lineHeight: 1.75
                     }}
                   >
                     {v.text}
@@ -236,7 +237,6 @@ export default function BibleRefPreviewModal({
           ) : null}
         </div>
 
-        {/* Minimalist Footer Actions */}
         <div className="pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between gap-2">
           {resolvedPassage && onJumpToPassage && (
             <button
