@@ -88,8 +88,10 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
   });
   const [activeSlideIdx, setActiveSlideIdx] = useState<number>(0);
   const [stageTheme, setStageTheme] = useState<'default' | 'lower-third' | 'amber-gold' | 'text-overlay'>('default');
-  const [bgPreset, setBgPreset] = useState<'black' | 'olive-glow' | 'midnight-blue' | 'warm-amber' | 'deep-crimson' | 'custom'>('black');
+  const [bgPreset, setBgPreset] = useState<'black' | 'olive-glow' | 'midnight-blue' | 'warm-amber' | 'deep-crimson' | 'aurora-motion' | 'amber-wave' | 'ocean-drift' | 'custom'>('black');
   const [bgImageUrl, setBgImageUrl] = useState<string>('');
+  const [bgVideoUrl, setBgVideoUrl] = useState<string>('');
+  const [videoUrlInput, setVideoUrlInput] = useState<string>('');
   const [isBgModalOpen, setIsBgModalOpen] = useState(false);
   const [isTimerModalOpen, setIsTimerModalOpen] = useState(false);
   const [countdownMinutes, setCountdownMinutes] = useState<number>(5);
@@ -455,6 +457,7 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
         theme: stageTheme,
         bgPreset,
         bgImageUrl,
+        bgVideoUrl: bgVideoUrl || undefined,
         countdownActive: state.countdownActive,
         countdownTarget: state.countdownTarget,
         countdownLabel: state.countdownLabel,
@@ -466,7 +469,7 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
         updatedAt: Date.now(),
       });
     },
-    [broadcastState, roomId, stageTheme, bgPreset, bgImageUrl, contentFontSize, badgeFontSize, state.tickerActive, state.tickerText, state.tickerSpeed, state.countdownActive, state.countdownTarget, state.countdownLabel]
+    [broadcastState, roomId, stageTheme, bgPreset, bgImageUrl, bgVideoUrl, contentFontSize, badgeFontSize, state.tickerActive, state.tickerText, state.tickerSpeed, state.countdownActive, state.countdownTarget, state.countdownLabel]
   );
 
   const projectFootnote = useCallback(
@@ -540,7 +543,19 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
   // Navigasi Keyboard (Panah Kiri/Kanan, Space, B = Blackout, C = Clear, L = Live)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement ||
+        isSearchOpen ||
+        isBgModalOpen ||
+        isTimerModalOpen ||
+        isTickerModalOpen ||
+        isQuickTextOpen ||
+        isFontSizeModalOpen
+      ) {
+        return;
+      }
 
       if (e.key === 'ArrowRight' || e.key === ' ') {
         e.preventDefault();
@@ -559,7 +574,7 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeSlideIdx, goToSlide, selectedSong, setDisplayMode, state.mode]);
+  }, [activeSlideIdx, goToSlide, selectedSong, setDisplayMode, state.mode, isSearchOpen, isBgModalOpen, isTimerModalOpen, isTickerModalOpen, isQuickTextOpen, isFontSizeModalOpen]);
 
   const openLiveWindow = () => {
     const targetUrl = `/live?room=${encodeURIComponent(roomId)}`;
@@ -2350,16 +2365,20 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
                 { id: 'midnight-blue', label: 'Biru Malam', preview: 'bg-gradient-to-br from-[#16284c] to-[#04070f]' },
                 { id: 'warm-amber', label: 'Emas Hangat', preview: 'bg-gradient-to-br from-[#42280e] to-[#080502]' },
                 { id: 'deep-crimson', label: 'Merah Marun', preview: 'bg-gradient-to-br from-[#43131b] to-[#080304]' },
+                { id: 'aurora-motion', label: 'Aurora Bergerak', preview: 'bg-gradient-to-r from-[#133829] via-[#1c2c4c] to-[#0a1a14]' },
+                { id: 'amber-wave', label: 'Ember Bergerak', preview: 'bg-gradient-to-r from-[#4a280a] via-[#2d1807] to-[#1b0d03]' },
+                { id: 'ocean-drift', label: 'Samudra Bergerak', preview: 'bg-gradient-to-r from-[#0f294a] via-[#0e3a42] to-[#040b18]' },
               ].map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => {
                     setBgPreset(p.id as any);
-                    broadcastState({ ...state, bgPreset: p.id as any, bgImageUrl: undefined, updatedAt: Date.now() });
+                    setBgVideoUrl('');
+                    broadcastState({ ...state, bgPreset: p.id as any, bgImageUrl: undefined, bgVideoUrl: undefined, updatedAt: Date.now() });
                   }}
                   className={`p-3 rounded-2xl border text-left transition cursor-pointer flex items-center gap-2.5 ${
-                    bgPreset === p.id ? 'border-emerald-500 bg-emerald-500/15 ring-1 ring-emerald-500/40' : 'border-white/10 bg-white/5 hover:bg-white/10'
+                    bgPreset === p.id && !bgVideoUrl ? 'border-emerald-500 bg-emerald-500/15 ring-1 ring-emerald-500/40' : 'border-white/10 bg-white/5 hover:bg-white/10'
                   }`}
                 >
                   <span className={`w-6 h-6 rounded-lg border border-white/20 shrink-0 ${p.preview}`} />
@@ -2368,7 +2387,7 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
               ))}
             </div>
 
-            <div className="pt-2 border-t border-white/10">
+            <div className="pt-2 border-t border-white/10 space-y-2.5">
               <label className="w-full py-2.5 px-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-dashed border-white/20 text-xs font-semibold text-zinc-200 flex items-center justify-center gap-2 cursor-pointer transition">
                 <Upload className="w-4 h-4 text-emerald-400" />
                 <span>Unggah Gambar Latar Sendiri (JPG/PNG)</span>
@@ -2385,7 +2404,8 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
                       if (dataUrl) {
                         setBgPreset('custom');
                         setBgImageUrl(dataUrl);
-                        broadcastState({ ...state, bgPreset: 'custom', bgImageUrl: dataUrl, updatedAt: Date.now() });
+                        setBgVideoUrl('');
+                        broadcastState({ ...state, bgPreset: 'custom', bgImageUrl: dataUrl, bgVideoUrl: undefined, updatedAt: Date.now() });
                       }
                     };
                     reader.readAsDataURL(file);
@@ -2393,6 +2413,46 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
                   }}
                 />
               </label>
+
+              <div className="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                <p className="text-[11px] font-bold text-zinc-300 uppercase tracking-wider">Video Latar Looping (MP4/WebM URL)</p>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="url"
+                    value={videoUrlInput}
+                    onChange={(e) => setVideoUrlInput(e.target.value)}
+                    placeholder="https://.../motion-loop.mp4"
+                    className="flex-1 px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const trimmed = videoUrlInput.trim();
+                      if (!trimmed) return;
+                      setBgVideoUrl(trimmed);
+                      setBgPreset('custom');
+                      broadcastState({ ...state, bgPreset: 'custom', bgImageUrl: undefined, bgVideoUrl: trimmed, updatedAt: Date.now() });
+                    }}
+                    className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
+                  >
+                    Pakai
+                  </button>
+                  {bgVideoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBgVideoUrl('');
+                        setVideoUrlInput('');
+                        setBgPreset('black');
+                        broadcastState({ ...state, bgPreset: 'black', bgVideoUrl: undefined, updatedAt: Date.now() });
+                      }}
+                      className="px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold transition"
+                    >
+                      Hapus
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>

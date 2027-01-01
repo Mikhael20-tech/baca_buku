@@ -22,8 +22,13 @@ const INITIAL_STATE: StageState = {
 
 export function useStageSync(roomId: string, isPresenter: boolean) {
   const [state, setState] = useState<StageState>({ ...INITIAL_STATE, roomId });
+  const stateRef = useRef<StageState>({ ...INITIAL_STATE, roomId });
   const bcRef = useRef<BroadcastChannel | null>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   useEffect(() => {
     // 1. BroadcastChannel API untuk sinkronisasi lokal antar tab/jendela (Extended Monitor ~0ms)
@@ -32,12 +37,27 @@ export function useStageSync(roomId: string, isPresenter: boolean) {
       bc = new BroadcastChannel(`stage-sync-${roomId}`);
       bcRef.current = bc;
 
-      if (!isPresenter) {
-        bc.onmessage = (event: MessageEvent<StageState>) => {
-          if (event.data) {
-            setState(event.data);
+      if (isPresenter) {
+        bc.onmessage = (event: MessageEvent<any>) => {
+          if (event.data?.type === 'REQUEST_SYNC') {
+            try {
+              bc?.postMessage(stateRef.current);
+            } catch (e) {
+              console.warn('BroadcastChannel sync reply error:', e);
+            }
           }
         };
+      } else {
+        bc.onmessage = (event: MessageEvent<any>) => {
+          if (event.data && !event.data.type) {
+            setState(event.data as StageState);
+          }
+        };
+        try {
+          bc.postMessage({ type: 'REQUEST_SYNC', roomId });
+        } catch (e) {
+          console.warn('BroadcastChannel REQUEST_SYNC error:', e);
+        }
       }
     }
 
@@ -75,6 +95,7 @@ export function useStageSync(roomId: string, isPresenter: boolean) {
 
   const broadcastState = useCallback((nextState: StageState) => {
     const stampedState: StageState = { ...nextState, updatedAt: Date.now() };
+    stateRef.current = stampedState;
     setState(stampedState);
 
     // 1. Kirim via BroadcastChannel (Instan untuk Extended Monitor)

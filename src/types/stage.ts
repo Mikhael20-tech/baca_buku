@@ -42,8 +42,9 @@ export interface StageState {
   badgeFontSize?: number;
   nextSlideLabel?: string;
   nextSlideContent?: string;
-  bgPreset?: 'black' | 'olive-glow' | 'midnight-blue' | 'warm-amber' | 'deep-crimson' | 'custom';
+  bgPreset?: 'black' | 'olive-glow' | 'midnight-blue' | 'warm-amber' | 'deep-crimson' | 'aurora-motion' | 'amber-wave' | 'ocean-drift' | 'custom';
   bgImageUrl?: string;
+  bgVideoUrl?: string;
   countdownActive?: boolean;
   countdownTarget?: number;
   countdownLabel?: string;

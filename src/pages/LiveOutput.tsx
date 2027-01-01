@@ -7,7 +7,12 @@ const BG_PRESET_STYLES: Record<string, string> = {
   'midnight-blue': 'radial-gradient(circle at 50% 30%, #16284c 0%, #0a1326 60%, #04070f 100%)',
   'warm-amber': 'radial-gradient(circle at 50% 35%, #42280e 0%, #1d1206 60%, #080502 100%)',
   'deep-crimson': 'radial-gradient(circle at 50% 35%, #43131b 0%, #1e080c 60%, #080304 100%)',
+  'aurora-motion': 'linear-gradient(-45deg, #06130d, #133829, #1c2c4c, #0a1a14)',
+  'amber-wave': 'linear-gradient(-45deg, #1b0d03, #4a280a, #2d1807, #0d0602)',
+  'ocean-drift': 'linear-gradient(-45deg, #040b18, #0f294a, #0e3a42, #050914)',
 };
+
+const MOTION_PRESETS = new Set(['aurora-motion', 'amber-wave', 'ocean-drift']);
 
 function formatCountdown(msRemaining: number) {
   const totalSec = Math.max(0, Math.ceil(msRemaining / 1000));
@@ -141,11 +146,20 @@ export default function LiveOutput() {
   const maxVw = totalLength > 350 ? 4.2 : maxLineLength > 45 ? 5.0 : maxLineLength > 30 ? 6.0 : 7.5;
   const dynamicFontSize = `min(${Math.round(baseFontSize * densityScale)}px, ${maxVh}vh, ${maxVw}vw)`;
 
-  const bgStyle = isTransparent
+  const isMotionBg = !isTransparent && !state.bgVideoUrl && MOTION_PRESETS.has(state.bgPreset || '');
+  const bgStyle: React.CSSProperties | undefined = isTransparent
     ? undefined
-    : state.bgPreset === 'custom' && state.bgImageUrl
-      ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.55)), url(${state.bgImageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-      : { background: BG_PRESET_STYLES[state.bgPreset || 'black'] || '#000000' };
+    : state.bgVideoUrl
+      ? { background: '#000000' }
+      : state.bgPreset === 'custom' && state.bgImageUrl
+        ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.55)), url(${state.bgImageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+        : isMotionBg
+          ? {
+              background: BG_PRESET_STYLES[state.bgPreset || 'aurora-motion'],
+              backgroundSize: '260% 260%',
+              animation: 'stageMotionBg 18s ease infinite',
+            }
+          : { background: BG_PRESET_STYLES[state.bgPreset || 'black'] || '#000000' };
 
   return (
     <div
@@ -156,8 +170,29 @@ export default function LiveOutput() {
           : 'bg-black justify-center items-center'
       }`}
     >
-      {/* Keyframes Animasi Teks Berjalan & Transisi Slide */}
+      {/* Video Latar Belakang Looping (Motion Background) */}
+      {!isTransparent && state.bgVideoUrl && (
+        <>
+          <video
+            key={state.bgVideoUrl}
+            src={state.bgVideoUrl}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+          />
+          <div className="absolute inset-0 bg-black/45 pointer-events-none" />
+        </>
+      )}
+
+      {/* Keyframes Animasi Teks Berjalan, Motion Background & Transisi Slide */}
       <style>{`
+        @keyframes stageMotionBg {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
         @keyframes stageTickerMarquee {
           0% { transform: translateX(100vw); }
           100% { transform: translateX(-100%); }
