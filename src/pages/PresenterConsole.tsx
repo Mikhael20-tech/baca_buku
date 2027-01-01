@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useStageSync } from '../hooks/useStageSync';
 import { chunkTextToSlides } from '../utils/chunkLyrics';
 import { SongSetItem, DisplayMode, SlideItem } from '../types/stage';
-import { Plus, Search, ExternalLink, ArrowLeft, Trash2, Music, MessageSquarePlus, Palette, Radio, Megaphone, Type, Sliders, Monitor, BookOpen, ChevronDown, Check, FileText, Image as ImageIcon, Upload } from 'lucide-react';
+import { Plus, Search, ExternalLink, ArrowLeft, Trash2, Music, MessageSquarePlus, Palette, Radio, Megaphone, Type, Sliders, Monitor, BookOpen, ChevronDown, Check, FileText, Image as ImageIcon, Upload, Timer } from 'lucide-react';
 import { parseImageFiles, parsePdfFile, parseWordFile, parsePptxFile } from '../utils/importPresentation';
 
 const QUICK_TICKER_PRESETS = [
@@ -88,6 +88,12 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
   });
   const [activeSlideIdx, setActiveSlideIdx] = useState<number>(0);
   const [stageTheme, setStageTheme] = useState<'default' | 'lower-third' | 'amber-gold'>('default');
+  const [bgPreset, setBgPreset] = useState<'black' | 'olive-glow' | 'midnight-blue' | 'warm-amber' | 'deep-crimson' | 'custom'>('black');
+  const [bgImageUrl, setBgImageUrl] = useState<string>('');
+  const [isBgModalOpen, setIsBgModalOpen] = useState(false);
+  const [isTimerModalOpen, setIsTimerModalOpen] = useState(false);
+  const [countdownMinutes, setCountdownMinutes] = useState<number>(5);
+  const [countdownLabel, setCountdownLabel] = useState<string>('Ibadah dimulai dalam');
   const [isQuickTextOpen, setIsQuickTextOpen] = useState(false);
   const [quickTitle, setQuickTitle] = useState('PENGUMUMAN');
   const [quickBody, setQuickBody] = useState('');
@@ -432,6 +438,8 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
       setSelectedSong(song);
       setActiveSlideIdx(clampedIdx);
 
+      const nextSlide = song.slides[clampedIdx + 1];
+
       broadcastState({
         roomId,
         activeSongId: song.id,
@@ -441,8 +449,15 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
         imageUrl: slide?.imageUrl,
         slideIndex: clampedIdx,
         totalSlides: song.slides.length,
+        nextSlideLabel: nextSlide?.label,
+        nextSlideContent: nextSlide?.content,
         mode,
         theme: stageTheme,
+        bgPreset,
+        bgImageUrl,
+        countdownActive: state.countdownActive,
+        countdownTarget: state.countdownTarget,
+        countdownLabel: state.countdownLabel,
         fontSize: contentFontSize,
         badgeFontSize: badgeFontSize,
         tickerActive: state.tickerActive,
@@ -451,7 +466,7 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
         updatedAt: Date.now(),
       });
     },
-    [broadcastState, roomId, stageTheme, contentFontSize, badgeFontSize, state.tickerActive, state.tickerText, state.tickerSpeed]
+    [broadcastState, roomId, stageTheme, bgPreset, bgImageUrl, contentFontSize, badgeFontSize, state.tickerActive, state.tickerText, state.tickerSpeed, state.countdownActive, state.countdownTarget, state.countdownLabel]
   );
 
   const projectFootnote = useCallback(
@@ -549,6 +564,11 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
   const openLiveWindow = () => {
     const targetUrl = `/live?room=${encodeURIComponent(roomId)}`;
     window.open(targetUrl, 'LiveStageWindow', 'width=1280,height=720,menubar=no,toolbar=no');
+  };
+
+  const openStageDisplayWindow = () => {
+    const targetUrl = `/live?room=${encodeURIComponent(roomId)}&view=stage`;
+    window.open(targetUrl, 'StageDisplayWindow', 'width=1024,height=640,menubar=no,toolbar=no');
   };
 
   const addBibleToSetlist = () => {
@@ -850,6 +870,37 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
             <Plus className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Tambah Materi</span>
             <span className="sm:hidden">Materi</span>
+          </button>
+
+          <button
+            onClick={() => setIsBgModalOpen(true)}
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-medium border border-white/10 transition cursor-pointer"
+            title="Pilih Latar Belakang Proyektor"
+          >
+            <Palette className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="hidden lg:inline">Latar</span>
+          </button>
+
+          <button
+            onClick={() => setIsTimerModalOpen(true)}
+            className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+              state.countdownActive
+                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 ring-1 ring-amber-500/30'
+                : 'bg-white/5 hover:bg-white/10 text-zinc-300 border-white/10'
+            }`}
+            title="Atur Hitung Mundur (Countdown Timer)"
+          >
+            <Timer className={`w-3.5 h-3.5 ${state.countdownActive ? 'text-amber-400 animate-pulse' : 'text-zinc-400'}`} />
+            <span className="hidden lg:inline">Timer</span>
+          </button>
+
+          <button
+            onClick={openStageDisplayWindow}
+            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-medium border border-white/10 transition cursor-pointer"
+            title="Buka Monitor Mimbar (Stage Display) untuk Pembicara / WL"
+          >
+            <Monitor className="w-3.5 h-3.5 text-cyan-400" />
+            <span>Mimbar</span>
           </button>
 
           <button
@@ -2268,6 +2319,167 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
                 className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm"
               >
                 Simpan & Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Modal Latar Belakang Proyektor */}
+      {isBgModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setIsBgModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md bg-zinc-900/95 backdrop-blur-2xl border border-white/15 rounded-3xl p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Palette className="w-4 h-4 text-emerald-400" />
+                <span>Latar Belakang Layar Proyektor</span>
+              </h3>
+              <button onClick={() => setIsBgModalOpen(false)} className="text-zinc-400 hover:text-white text-xs">Tutup</button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {[
+                { id: 'black', label: 'Hitam Polos', preview: 'bg-black' },
+                { id: 'olive-glow', label: 'Zaitun Elegan', preview: 'bg-gradient-to-br from-[#2b3a24] to-[#050705]' },
+                { id: 'midnight-blue', label: 'Biru Malam', preview: 'bg-gradient-to-br from-[#16284c] to-[#04070f]' },
+                { id: 'warm-amber', label: 'Emas Hangat', preview: 'bg-gradient-to-br from-[#42280e] to-[#080502]' },
+                { id: 'deep-crimson', label: 'Merah Marun', preview: 'bg-gradient-to-br from-[#43131b] to-[#080304]' },
+              ].map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    setBgPreset(p.id as any);
+                    broadcastState({ ...state, bgPreset: p.id as any, bgImageUrl: undefined, updatedAt: Date.now() });
+                  }}
+                  className={`p-3 rounded-2xl border text-left transition cursor-pointer flex items-center gap-2.5 ${
+                    bgPreset === p.id ? 'border-emerald-500 bg-emerald-500/15 ring-1 ring-emerald-500/40' : 'border-white/10 bg-white/5 hover:bg-white/10'
+                  }`}
+                >
+                  <span className={`w-6 h-6 rounded-lg border border-white/20 shrink-0 ${p.preview}`} />
+                  <span className="text-xs font-semibold text-white">{p.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="pt-2 border-t border-white/10">
+              <label className="w-full py-2.5 px-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-dashed border-white/20 text-xs font-semibold text-zinc-200 flex items-center justify-center gap-2 cursor-pointer transition">
+                <Upload className="w-4 h-4 text-emerald-400" />
+                <span>Unggah Gambar Latar Sendiri (JPG/PNG)</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                      const dataUrl = String(ev.target?.result || '');
+                      if (dataUrl) {
+                        setBgPreset('custom');
+                        setBgImageUrl(dataUrl);
+                        broadcastState({ ...state, bgPreset: 'custom', bgImageUrl: dataUrl, updatedAt: Date.now() });
+                      }
+                    };
+                    reader.readAsDataURL(file);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Hitung Mundur (Countdown Timer) */}
+      {isTimerModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setIsTimerModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md bg-zinc-900/95 backdrop-blur-2xl border border-white/15 rounded-3xl p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Timer className="w-4 h-4 text-amber-400" />
+                <span>Hitung Mundur Proyektor (Countdown)</span>
+              </h3>
+              <button onClick={() => setIsTimerModalOpen(false)} className="text-zinc-400 hover:text-white text-xs">Tutup</button>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Judul / Keterangan</label>
+              <input
+                type="text"
+                value={countdownLabel}
+                onChange={(e) => setCountdownLabel(e.target.value)}
+                placeholder="Contoh: Ibadah dimulai dalam"
+                className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Durasi (Menit)</label>
+              <div className="flex items-center gap-2">
+                {[3, 5, 10, 15].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setCountdownMinutes(m)}
+                    className={`flex-1 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      countdownMinutes === m ? 'bg-amber-500 text-black border-amber-400' : 'bg-white/5 text-zinc-300 border-white/10 hover:bg-white/10'
+                    }`}
+                  >
+                    {m}m
+                  </button>
+                ))}
+                <input
+                  type="number"
+                  min={1}
+                  max={120}
+                  value={countdownMinutes}
+                  onChange={(e) => setCountdownMinutes(Math.max(1, Number(e.target.value) || 1))}
+                  className="w-16 px-2.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white text-center font-mono"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  broadcastState({ ...state, countdownActive: false, updatedAt: Date.now() });
+                  setIsTimerModalOpen(false);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 text-xs font-bold border border-rose-500/30 transition cursor-pointer"
+              >
+                Hentikan (OFF)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = Date.now() + countdownMinutes * 60 * 1000;
+                  broadcastState({
+                    ...state,
+                    mode: 'LIVE',
+                    countdownActive: true,
+                    countdownTarget: target,
+                    countdownLabel,
+                    updatedAt: Date.now(),
+                  });
+                  setIsTimerModalOpen(false);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold transition shadow-md cursor-pointer"
+              >
+                Mulai &amp; Tayangkan
               </button>
             </div>
           </div>

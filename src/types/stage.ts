@@ -40,6 +40,13 @@ export interface StageState {
   tickerSpeed?: number;
   fontSize?: number;
   badgeFontSize?: number;
+  nextSlideLabel?: string;
+  nextSlideContent?: string;
+  bgPreset?: 'black' | 'olive-glow' | 'midnight-blue' | 'warm-amber' | 'deep-crimson' | 'custom';
+  bgImageUrl?: string;
+  countdownActive?: boolean;
+  countdownTarget?: number;
+  countdownLabel?: string;
   updatedAt: number;
 }
 

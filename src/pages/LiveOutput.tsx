@@ -1,16 +1,101 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useStageSync } from '../hooks/useStageSync';
+
+const BG_PRESET_STYLES: Record<string, string> = {
+  black: '#000000',
+  'olive-glow': 'radial-gradient(circle at 50% 35%, #2b3a24 0%, #11180e 55%, #050705 100%)',
+  'midnight-blue': 'radial-gradient(circle at 50% 30%, #16284c 0%, #0a1326 60%, #04070f 100%)',
+  'warm-amber': 'radial-gradient(circle at 50% 35%, #42280e 0%, #1d1206 60%, #080502 100%)',
+  'deep-crimson': 'radial-gradient(circle at 50% 35%, #43131b 0%, #1e080c 60%, #080304 100%)',
+};
+
+function formatCountdown(msRemaining: number) {
+  const totalSec = Math.max(0, Math.ceil(msRemaining / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
 
 export default function LiveOutput() {
   const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
   const roomId = urlParams?.get('room') || 'main-hall';
+  const isStageDisplay = urlParams?.get('view') === 'stage';
 
   const { state } = useStageSync(roomId, false);
   const theme = state.theme || 'default';
 
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!isStageDisplay && !state.countdownActive) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [isStageDisplay, state.countdownActive]);
+
   const isLowerThird = theme === 'lower-third';
   const isGold = theme === 'amber-gold';
   const isTickerVisible = Boolean(state.tickerActive && state.tickerText && state.mode !== 'BLACKOUT');
+  const isCountdownVisible = Boolean(state.countdownActive && state.countdownTarget && state.mode !== 'BLACKOUT');
+  const remainingMs = state.countdownTarget ? state.countdownTarget - now : 0;
+
+  if (isStageDisplay) {
+    const clockStr = new Date(now).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return (
+      <div className="w-screen h-screen bg-zinc-950 text-white select-none overflow-hidden flex flex-col p-6 sm:p-8 gap-5">
+        <div className="flex items-center justify-between border-b border-white/10 pb-4 shrink-0">
+          <div className="flex items-center gap-3">
+            <span className={`px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${
+              state.mode === 'LIVE' ? 'bg-red-600 text-white' : 'bg-zinc-800 text-zinc-400'
+            }`}>
+              {state.mode}
+            </span>
+            <span className="text-sm sm:text-base font-bold text-zinc-200 truncate max-w-[50vw]">
+              {state.title || 'Monitor Mimbar (Stage Display)'}
+            </span>
+            {state.totalSlides > 0 && (
+              <span className="text-xs font-mono text-zinc-400 bg-white/5 px-2.5 py-1 rounded-full border border-white/10">
+                Slide {state.slideIndex + 1}/{state.totalSlides}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-4">
+            {isCountdownVisible && (
+              <div className="px-3.5 py-1 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-bold text-base tabular-nums">
+                ⏱ {formatCountdown(remainingMs)}
+              </div>
+            )}
+            <div className="text-xl sm:text-2xl font-mono font-bold text-emerald-400 tabular-nums">
+              {clockStr}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex-1 flex flex-col justify-center items-center text-center px-4 overflow-hidden">
+          {state.mode === 'BLACKOUT' ? (
+            <p className="text-zinc-600 text-xl font-semibold uppercase tracking-widest">Layar Jemaat: Blackout</p>
+          ) : state.mode === 'CLEAR' ? (
+            <p className="text-zinc-500 text-xl font-semibold uppercase tracking-widest">Layar Jemaat: Clear</p>
+          ) : state.content ? (
+            <p className="text-2xl sm:text-4xl md:text-5xl font-bold whitespace-pre-line leading-snug text-white max-w-5xl">
+              {state.content}
+            </p>
+          ) : (
+            <p className="text-zinc-600 text-lg">Menunggu slide ditayangkan...</p>
+          )}
+        </div>
+
+        <div className="rounded-2xl bg-zinc-900/90 border border-white/10 p-4 sm:p-5 shrink-0">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+              Slide Berikutnya {state.nextSlideLabel ? `• ${state.nextSlideLabel}` : ''}
+            </span>
+          </div>
+          <p className="text-sm sm:text-lg text-zinc-300 whitespace-pre-line line-clamp-3 leading-relaxed">
+            {state.nextSlideContent || '— Akhir dari setlist lagu/materi ini —'}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   // Perhitungan cerdas font size adaptif agar teks lirik tidak pernah overflow atau menabrak badge bawah
   const rawLines = state.content ? state.content.split('\n') : [];
@@ -39,12 +124,21 @@ export default function LiveOutput() {
   const maxVw = totalLength > 350 ? 4.2 : maxLineLength > 45 ? 5.0 : maxLineLength > 30 ? 6.0 : 7.5;
   const dynamicFontSize = `min(${Math.round(baseFontSize * densityScale)}px, ${maxVh}vh, ${maxVw}vw)`;
 
+  const bgStyle = isLowerThird
+    ? undefined
+    : state.bgPreset === 'custom' && state.bgImageUrl
+      ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.55)), url(${state.bgImageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+      : { background: BG_PRESET_STYLES[state.bgPreset || 'black'] || '#000000' };
+
   return (
-    <div className={`w-screen h-screen select-none overflow-hidden relative flex flex-col ${
-      isLowerThird 
-        ? 'bg-transparent justify-end p-6 md:p-12' 
-        : 'bg-black justify-center items-center'
-    }`}>
+    <div
+      style={bgStyle}
+      className={`w-screen h-screen select-none overflow-hidden relative flex flex-col transition-all duration-700 ${
+        isLowerThird 
+          ? 'bg-transparent justify-end p-6 md:p-12' 
+          : 'bg-black justify-center items-center'
+      }`}
+    >
       {/* Keyframes Animasi Teks Berjalan & Transisi Slide */}
       <style>{`
         @keyframes stageTickerMarquee {
@@ -129,6 +223,20 @@ export default function LiveOutput() {
           )
         ) : null}
       </div>
+
+      {/* Countdown Timer Overlay */}
+      {isCountdownVisible && (
+        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/70 backdrop-blur-md text-center px-6 animate-stage-slide">
+          {state.countdownLabel && (
+            <p className="text-lg sm:text-2xl md:text-3xl font-semibold text-amber-300 tracking-wide uppercase mb-3 drop-shadow">
+              {state.countdownLabel}
+            </p>
+          )}
+          <div className="text-7xl sm:text-8xl md:text-9xl font-mono font-black text-white tabular-nums tracking-tight drop-shadow-2xl">
+            {formatCountdown(remainingMs)}
+          </div>
+        </div>
+      )}
 
       {/* Blackout Overlay (Fade In/Out Smooth) */}
       <div
