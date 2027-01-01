@@ -34,7 +34,7 @@ export interface StageState {
   slideIndex: number;
   totalSlides: number;
   mode: DisplayMode;
-  theme?: 'default' | 'lower-third' | 'amber-gold';
+  theme?: 'default' | 'lower-third' | 'amber-gold' | 'text-overlay';
   tickerText?: string;
   tickerActive?: boolean;
   tickerSpeed?: number;

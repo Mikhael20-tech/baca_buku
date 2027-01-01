@@ -87,7 +87,7 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
     return SAMPLE_SETLIST[0];
   });
   const [activeSlideIdx, setActiveSlideIdx] = useState<number>(0);
-  const [stageTheme, setStageTheme] = useState<'default' | 'lower-third' | 'amber-gold'>('default');
+  const [stageTheme, setStageTheme] = useState<'default' | 'lower-third' | 'amber-gold' | 'text-overlay'>('default');
   const [bgPreset, setBgPreset] = useState<'black' | 'olive-glow' | 'midnight-blue' | 'warm-amber' | 'deep-crimson' | 'custom'>('black');
   const [bgImageUrl, setBgImageUrl] = useState<string>('');
   const [isBgModalOpen, setIsBgModalOpen] = useState(false);
@@ -510,7 +510,7 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
     [broadcastState, state, stageTheme, contentFontSize, badgeFontSize]
   );
 
-  const handleThemeChange = (newTheme: 'default' | 'lower-third' | 'amber-gold') => {
+  const handleThemeChange = (newTheme: 'default' | 'lower-third' | 'amber-gold' | 'text-overlay') => {
     setStageTheme(newTheme);
     broadcastState({
       ...state,
@@ -797,7 +797,7 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
               <Palette className="w-3.5 h-3.5 text-amber-400" />
               <span className="text-zinc-400 hidden lg:inline">Tema:</span>
               <span className={stageTheme === 'amber-gold' ? 'text-amber-300' : stageTheme === 'lower-third' ? 'text-cyan-300' : 'text-white'}>
-                {stageTheme === 'amber-gold' ? 'Emas Elegan' : stageTheme === 'lower-third' ? 'Lower-Third' : 'Default (Tengah)'}
+                {stageTheme === 'amber-gold' ? 'Emas Elegan' : stageTheme === 'lower-third' ? 'Lower-Third' : stageTheme === 'text-overlay' ? 'Teks Transparan' : 'Default (Tengah)'}
               </span>
               <ChevronDown className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-200 ${isThemeDropdownOpen ? 'rotate-180' : ''}`} />
             </button>
@@ -807,7 +807,8 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
                 {[
                   { id: 'default', label: 'Default (Tengah)', desc: 'Latar hitam teks putih', dot: 'bg-white' },
                   { id: 'amber-gold', label: 'Emas Elegan', desc: 'Nuansa emas hangat', dot: 'bg-amber-400' },
-                  { id: 'lower-third', label: 'Lower-Third', desc: 'Overlay bawah transparan', dot: 'bg-cyan-400' },
+                  { id: 'lower-third', label: 'Lower-Third', desc: 'Kotak overlay bawah (OBS/vMix)', dot: 'bg-cyan-400' },
+                  { id: 'text-overlay', label: 'Teks Saja (Transparan)', desc: 'Tanpa latar, di atas kamera', dot: 'bg-fuchsia-400' },
                 ].map((item) => {
                   const active = stageTheme === item.id;
                   return (

@@ -31,7 +31,24 @@ export default function LiveOutput() {
     return () => clearInterval(id);
   }, [isStageDisplay, state.countdownActive]);
 
+  // Tema overlay: latar HTML/body dibuat transparan penuh agar bisa ditumpuk di atas kamera (OBS/vMix Browser Source)
+  useEffect(() => {
+    if (theme !== 'lower-third' && theme !== 'text-overlay') return;
+    const els = [document.documentElement, document.body, document.getElementById('root')];
+    const prev = els.map((el) => (el ? el.style.background : ''));
+    els.forEach((el) => el && el.style.setProperty('background', 'transparent', 'important'));
+    return () => {
+      els.forEach((el, i) => {
+        if (!el) return;
+        el.style.removeProperty('background');
+        el.style.background = prev[i];
+      });
+    };
+  }, [theme]);
+
   const isLowerThird = theme === 'lower-third';
+  const isTextOverlay = theme === 'text-overlay';
+  const isTransparent = isLowerThird || isTextOverlay;
   const isGold = theme === 'amber-gold';
   const isTickerVisible = Boolean(state.tickerActive && state.tickerText && state.mode !== 'BLACKOUT');
   const isCountdownVisible = Boolean(state.countdownActive && state.countdownTarget && state.mode !== 'BLACKOUT');
@@ -124,7 +141,7 @@ export default function LiveOutput() {
   const maxVw = totalLength > 350 ? 4.2 : maxLineLength > 45 ? 5.0 : maxLineLength > 30 ? 6.0 : 7.5;
   const dynamicFontSize = `min(${Math.round(baseFontSize * densityScale)}px, ${maxVh}vh, ${maxVw}vw)`;
 
-  const bgStyle = isLowerThird
+  const bgStyle = isTransparent
     ? undefined
     : state.bgPreset === 'custom' && state.bgImageUrl
       ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.55)), url(${state.bgImageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
@@ -134,7 +151,7 @@ export default function LiveOutput() {
     <div
       style={bgStyle}
       className={`w-screen h-screen select-none overflow-hidden relative flex flex-col transition-all duration-700 ${
-        isLowerThird 
+        isTransparent 
           ? 'bg-transparent justify-end p-6 md:p-12' 
           : 'bg-black justify-center items-center'
       }`}
@@ -204,6 +221,30 @@ export default function LiveOutput() {
                 </div>
               )}
             </div>
+          ) : isTextOverlay ? (
+            <div
+              key={`ov-${state.activeSongId}-${state.slideIndex}`}
+              className="max-w-6xl w-full mx-auto text-center animate-stage-slide px-6 sm:px-12 mb-2"
+            >
+              <p
+                style={{
+                  fontSize: `min(${Math.round((state.fontSize || 48) * 0.7)}px, 6.5vh, 5vw)`,
+                  textShadow: '0 2px 4px rgba(0,0,0,0.95), 0 0 18px rgba(0,0,0,0.85), 0 0 36px rgba(0,0,0,0.6)',
+                  WebkitTextStroke: '0.6px rgba(0,0,0,0.55)',
+                }}
+                className="font-bold whitespace-pre-line leading-snug tracking-tight text-white"
+              >
+                {state.content}
+              </p>
+              {state.title && (
+                <p
+                  style={{ textShadow: '0 2px 6px rgba(0,0,0,0.95), 0 0 16px rgba(0,0,0,0.8)' }}
+                  className="mt-2 text-xs sm:text-sm font-semibold tracking-wide text-amber-200"
+                >
+                  {state.title}{state.subtitle ? ` (${state.subtitle})` : ''}
+                </p>
+              )}
+            </div>
           ) : (
             <div
               key={`txt-${state.activeSongId}-${state.slideIndex}`}
@@ -240,13 +281,13 @@ export default function LiveOutput() {
 
       {/* Blackout Overlay (Fade In/Out Smooth) */}
       <div
-        className={`w-full h-full bg-black select-none fixed inset-0 z-50 transition-opacity duration-500 ease-in-out ${
+        className={`w-full h-full ${isTransparent ? 'bg-transparent' : 'bg-black'} select-none fixed inset-0 z-50 transition-opacity duration-500 ease-in-out ${
           state.mode === 'BLACKOUT' ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       />
 
       {/* Pill Badge Lagu & Nomor Slide - Transisi Halus */}
-      {state.title && !isLowerThird && !state.imageUrl && (
+      {state.title && !isTransparent && !state.imageUrl && (
         <div
           style={{ fontSize: state.badgeFontSize ? `${state.badgeFontSize}px` : undefined }}
           className={`fixed left-1/2 -translate-x-1/2 text-center text-zinc-100 font-medium tracking-wide bg-black/85 backdrop-blur-2xl px-5 py-2 rounded-full border border-white/15 shadow-2xl flex items-center justify-center gap-2.5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] z-30 max-w-[90vw] whitespace-nowrap overflow-hidden text-ellipsis ${
