@@ -16,6 +16,7 @@ export default function BibleVerseCompareModal({
   asvVerse,
   netVerse,
   scofieldVerse,
+  zhVerse,
   bibleLang = 'id'
 }) {
   const [copiedType, setCopiedType] = useState(null);
@@ -35,6 +36,7 @@ export default function BibleVerseCompareModal({
   const asvText = cleanText(asvVerse?.text || '');
   const netText = cleanText(netVerse?.text || '');
   const scofieldText = cleanText(scofieldVerse?.text || '');
+  const zhText = cleanText(zhVerse?.text || '');
   const citation = `${isEn ? (bookNameEn || bookName) : bookName} ${chapter}:${verseNum}`;
 
   const handleCopy = (type, text, label) => {
@@ -53,6 +55,7 @@ export default function BibleVerseCompareModal({
     if (asvText) formatted += `\n\n[ASV • American Standard Version (ASV)]:\n"${asvText}"`;
     if (netText) formatted += `\n\n[NET • New English Translation (NET)]:\n"${netText}"`;
     if (scofieldText) formatted += `\n\n[Scofield 1917 • Reference Bible]:\n"${scofieldText}"`;
+    if (zhText) formatted += `\n\n[中文 • 聖經恢復本 (RCV-ZH)]:\n"${zhText}"`;
     navigator.clipboard.writeText(formatted);
     setCopiedType('all');
     setTimeout(() => setCopiedType(null), 2000);
@@ -71,7 +74,8 @@ export default function BibleVerseCompareModal({
       short: 'Scofield', 
       text: scofieldText,
       footnotes: scofieldVerse?.footnotes
-    }
+    },
+    { id: 'zh', label: '聖經恢復本 (RCV-ZH • 中文)', short: '中文', text: zhText }
   ];
 
   return (

@@ -2546,6 +2546,7 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
                                   let asvV = null;
                                   let netV = null;
                                   let scofieldV = null;
+                                  let zhV = null;
 
                                   if (bibleLang === 'id') idV = item;
                                   else if (bibleLang === 'tb') tbV = item;
@@ -2554,6 +2555,7 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
                                   else if (bibleLang === 'asv') asvV = item;
                                   else if (bibleLang === 'net') netV = item;
                                   else if (bibleLang === 'scofield') scofieldV = item;
+                                  else if (bibleLang === 'zh') zhV = item;
 
                                   const fetches = [];
                                   if (!idV) {
@@ -2612,6 +2614,14 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
                                         .catch(() => { })
                                     );
                                   }
+                                  if (!zhV) {
+                                    fetches.push(
+                                      fetch(`/bible/zh/${selectedBookId}.json?v=${Date.now()}`)
+                                        .then(r => r.ok ? r.json() : null)
+                                        .then(d => { zhV = d?.chapters?.[selectedChapter]?.verses?.find(v => v.verse === vNum); })
+                                        .catch(() => { })
+                                    );
+                                  }
 
                                   if (fetches.length > 0) {
                                     await Promise.all(fetches);
@@ -2625,12 +2635,13 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
                                     kjvVerse: kjvV,
                                     asvVerse: asvV,
                                     netVerse: netV,
-                                    scofieldVerse: scofieldV
+                                    scofieldVerse: scofieldV,
+                                    zhVerse: zhV
                                   });
                                   setActiveVerseMenu(null);
                                 }}
                                 className="p-1.5 rounded-full text-slate-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-zinc-700 transition"
-                                title={isEnBible ? 'Compare 7 Bible Translations' : 'Bandingkan Terjemahan (7 Versi)'}
+                                title={isEnBible ? 'Compare 8 Bible Translations' : 'Bandingkan Terjemahan (8 Versi)'}
                               >
                                 <Columns className="w-3.5 h-3.5" />
                               </button>
@@ -3464,6 +3475,7 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
         asvVerse={compareVerseData?.asvVerse}
         netVerse={compareVerseData?.netVerse}
         scofieldVerse={compareVerseData?.scofieldVerse}
+        zhVerse={compareVerseData?.zhVerse}
         bibleLang={bibleLang}
       />
 
