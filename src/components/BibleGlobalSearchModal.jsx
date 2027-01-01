@@ -12,7 +12,8 @@ const TRANSLATION_OPTIONS = [
   { id: 'kjv', label: 'KJV' },
   { id: 'asv', label: 'ASV' },
   { id: 'net', label: 'NET' },
-  { id: 'scofield', label: 'Scofield' }
+  { id: 'scofield', label: 'Scofield' },
+  { id: 'zh', label: '中文 • 恢復本' }
 ];
 
 export default function BibleGlobalSearchModal({
@@ -78,7 +79,7 @@ export default function BibleGlobalSearchModal({
           let bookData = BOOK_CACHE[cacheKey];
 
           if (!bookData) {
-            const url = ['tb', 'kjv', 'asv', 'net', 'scofield', 'en'].includes(searchLang)
+            const url = ['tb', 'kjv', 'asv', 'net', 'scofield', 'en', 'zh'].includes(searchLang)
               ? `/bible/${searchLang}/${b.id}.json`
               : `/bible/${b.id}.json`;
 

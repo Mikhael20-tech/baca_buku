@@ -1862,22 +1862,34 @@ export default function PresenterConsole({ onBackToApp }: { onBackToApp?: () => 
                       // Collect footnotes for selected range
                       const relevantFn = bibleChapterFootnotes.filter((fn) => fn.verse >= startV && fn.verse <= endV);
 
-                      // Helper: render marked_text with <fn n="N"/> → superscript badge
+                      // Helper: render marked_text with <fn n="N"/> & <cr l="a"/> → superscript badge
                       const renderMarkedText = (verse: number, markedText: string) => {
                         if (!markedText) return null;
                         // Build a lookup: noteIdx → superscript char for this verse
                         const verseFootnotes = bibleChapterFootnotes.filter((fn) => fn.verse === verse);
                         const superscripts = ['¹','²','³','⁴','⁵','⁶','⁷','⁸','⁹'];
-                        // Split on <fn n="N"/> tags
-                        const parts = markedText.split(/<fn n="(\d+)"\/>/);
+                        // Split on <fn n="..."/> and <cr l="..."/> tags
+                        const parts = markedText.split(/(<fn n="[^"]+"\/>|<cr l="[^"]+"\/>)/g);
                         return parts.map((part, i) => {
-                          if (i % 2 === 0) return <span key={i}>{part}</span>;
-                          const idx = parseInt(part, 10) - 1;
-                          return (
-                            <sup key={i} className="text-amber-400 font-bold text-[9px] cursor-default" title={verseFootnotes[idx]?.text || ''}>
-                              {superscripts[idx] ?? `(${part})`}
-                            </sup>
-                          );
+                          const fnM = part.match(/<fn n="([^"]+)"\/>/);
+                          if (fnM) {
+                            const rawId = fnM[1];
+                            const idx = /^\d+$/.test(rawId) ? parseInt(rawId, 10) - 1 : 0;
+                            return (
+                              <sup key={i} className="text-amber-400 font-bold text-[9px] cursor-default" title={verseFootnotes[idx]?.text || ''}>
+                                {/^\d+$/.test(rawId) ? (superscripts[idx] ?? `(${rawId})`) : rawId}
+                              </sup>
+                            );
+                          }
+                          const crM = part.match(/<cr l="([^"]+)"\/>/);
+                          if (crM) {
+                            return (
+                              <sup key={i} className="text-sky-400 font-bold text-[9px] cursor-default">
+                                {crM[1]}
+                              </sup>
+                            );
+                          }
+                          return <span key={i}>{part}</span>;
                         });
                       };
 

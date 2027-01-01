@@ -1224,13 +1224,17 @@ export default function BibleReaderView({ onBackToHome, onOpenLibrary, onOpenBoo
       ? (sourceLang === parallelRightLang ? parallelCrossRefMap : crossRefMap)
       : crossRefMap;
 
-    const parts = item.marked_text.split(/(<fn n="\d+"\/>|<cr l="[^"]+"\/>)/g);
+    const parts = item.marked_text.split(/(<fn n="[^"]+"\/>|<cr l="[^"]+"\/>)/g);
     return parts.map((part, pIdx) => {
-      const fnMatch = part.match(/<fn n="(\d+)"\/>/);
+      const fnMatch = part.match(/<fn n="([^"]+)"\/>/);
       if (fnMatch) {
-        const noteIdx = Number(fnMatch[1]);
+        const rawNoteId = fnMatch[1];
+        const isNumeric = /^\d+$/.test(rawNoteId);
+        const noteIdx = isNumeric ? Number(rawNoteId) : rawNoteId;
         const noteList = currentMap[item.verse] || [];
-        const foundNote = noteList.find(n => n.note_idx === noteIdx) || noteList[noteIdx - 1];
+        const foundNote = isNumeric
+          ? (noteList.find(n => n.note_idx === noteIdx) || noteList[Number(noteIdx) - 1])
+          : (noteList.find(n => String(n.note_idx) === rawNoteId || n.label === rawNoteId) || noteList[0]);
 
         return (
           <sup

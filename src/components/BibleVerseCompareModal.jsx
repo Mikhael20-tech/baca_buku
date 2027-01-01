@@ -25,7 +25,7 @@ export default function BibleVerseCompareModal({
 
   const cleanText = (text) => {
     if (!text) return '';
-    return text.replace(/<fn n="\d+"\/>/g, '').replace(/\s+/g, ' ').trim();
+    return text.replace(/<fn n="[^"]+"\/>|<cr l="[^"]+"\/>/g, '').replace(/\s+/g, ' ').trim();
   };
 
   const idText = cleanText(idVerse?.text || '');
